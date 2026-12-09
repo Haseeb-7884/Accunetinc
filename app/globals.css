@@ -1,0 +1,122 @@
+@import "tailwindcss";
+
+/* Accunet brand palette, taken from the original site:
+   royal blue background, golden yellow accents, sky blue contact band. */
+@theme inline {
+  --color-brand-950: #000f3d;
+  --color-brand-900: #001a5e;
+  --color-brand-800: #00267f;
+  --color-brand-700: #0033a0;
+  --color-brand-600: #1747c2;
+  --color-brand-100: #e6edff;
+  --color-brand-50: #f3f6ff;
+  --color-gold-500: #ffc91f;
+  --color-gold-400: #ffd54f;
+  --color-gold-600: #e6b000;
+  --color-sky-500: #0a9fe3;
+  --color-sky-400: #33b4f0;
+  --color-ink: #0b1533;
+  --font-sans: var(--font-jakarta);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+body {
+  background: #ffffff;
+  color: var(--color-ink);
+  font-family: var(--font-jakarta), system-ui, sans-serif;
+}
+
+.bg-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+/* Hero entrance: plays once on load, CSS only. */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* Scroll reveal: Reveal.tsx adds .reveal-ready to <html> and .is-visible to each element.
+   Only opacity and transform change, so it stays smooth and cheap. */
+.reveal-ready [data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--d, 0ms);
+}
+
+.reveal-ready [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Skill bars grow from the left once their card is revealed. */
+.reveal-ready [data-reveal] .grow-bar {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s;
+}
+
+.reveal-ready [data-reveal].is-visible .grow-bar {
+  transform: scaleX(1);
+}
+
+/* Slow drifting glow behind the hero. */
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-30px, 25px);
+  }
+}
+
+.animate-drift {
+  animation: drift 14s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-float,
+  .animate-drift,
+  .animate-fade-up {
+    animation: none;
+  }
+}
