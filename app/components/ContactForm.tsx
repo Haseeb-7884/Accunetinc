@@ -72,6 +72,7 @@ export default function ContactForm() {
             <option>Google Workspace</option>
             <option>Cloud computing</option>
             <option>VoIP telephony</option>
+            <option>Remote IT support</option>
             <option>Careers</option>
           </select>
         </div>

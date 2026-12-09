@@ -1,7 +1,7 @@
 import { Oswald } from "next/font/google";
 
 // The original Accunet wordmark is a tall, condensed sans set in light sky blue.
-const oswald = Oswald({ subsets: ["latin"], weight: ["400", "500"] });
+const oswald = Oswald({ subsets: ["latin"], weight: ["400", "500"], display: "swap" });
 
 export default function Logo({ size = "md" }: { size?: "md" | "lg" }) {
   const text = size === "lg" ? "text-4xl" : "text-[1.85rem] sm:text-[2.1rem]";

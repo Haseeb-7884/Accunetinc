@@ -68,31 +68,43 @@ body {
   animation-delay: var(--d, 0ms);
 }
 
-/* Scroll reveal: Reveal.tsx adds .reveal-ready to <html> and .is-visible to each element.
-   Only opacity and transform change, so it stays smooth and cheap. */
-.reveal-ready [data-reveal] {
-  opacity: 0;
-  transform: translateY(28px);
-  transition:
-    opacity 0.7s ease,
-    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
-  transition-delay: var(--d, 0ms);
+/* Scroll reveal, pure CSS (scroll-driven animations). No JavaScript, so it can never
+   leave a section stuck invisible: browsers without support simply show everything. */
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
-.reveal-ready [data-reveal].is-visible {
-  opacity: 1;
-  transform: none;
+@keyframes grow-bar {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 
-/* Skill bars grow from the left once their card is revealed. */
-.reveal-ready [data-reveal] .grow-bar {
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s;
-}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-reveal] {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
 
-.reveal-ready [data-reveal].is-visible .grow-bar {
-  transform: scaleX(1);
+    [data-reveal] .grow-bar {
+      transform-origin: left;
+      animation: grow-bar linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 35%;
+    }
+  }
 }
 
 /* Slow drifting glow behind the hero. */

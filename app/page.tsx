@@ -2,13 +2,13 @@ import type { CSSProperties, ReactNode } from "react";
 import Header from "./components/Header";
 import ContactForm from "./components/ContactForm";
 import Logo from "./components/Logo";
-import Reveal from "./components/Reveal";
 import ChatLauncher from "./components/chatbot/ChatLauncher";
+import RemoteSupport from "./components/RemoteSupport";
+import MapEmbed from "./components/MapEmbed";
+import { ADDRESS, EMAIL, SITE } from "./lib/site";
 
 const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
-const ADDRESS = "39270 Paseo Padre Pkwy, Fremont, CA 94538";
-const EMAIL = "info@accunetinc.net";
 
 function Icon({ children, size = 26 }: { children: ReactNode; size?: number }) {
   return (
@@ -112,44 +112,64 @@ const reasons = [
   { title: "Over two decades", text: "Serving businesses since 2001." },
 ];
 
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  name: SITE.name,
+  url: SITE.url,
+  email: SITE.email,
+  description: SITE.description,
+  foundingDate: SITE.foundingYear,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: SITE.address.street,
+    addressLocality: SITE.address.city,
+    addressRegion: SITE.address.region,
+    postalCode: SITE.address.postalCode,
+    addressCountry: SITE.address.country,
+  },
+  areaServed: "US",
+  knowsAbout: ["Web development", "Google Workspace", "Cloud computing", "VoIP telephony", "Remote IT support"],
+};
+
 export default function Home() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded focus:bg-white focus:px-4 focus:py-2 focus:text-ink">
         Skip to content
       </a>
       <Header />
-      <Reveal />
       <ChatLauncher />
 
       <main id="main" className="flex-1">
         {/* Hero */}
         <section id="top" className="relative overflow-hidden bg-brand-700 text-white">
           <div className="bg-grid absolute inset-0" aria-hidden />
-          <div className="absolute -top-40 -right-40 h-[28rem] w-[28rem] rounded-full bg-sky-500/35 blur-3xl animate-drift sm:h-[36rem] sm:w-[36rem]" aria-hidden />
-          <div className="absolute -bottom-48 -left-32 h-[28rem] w-[28rem] rounded-full bg-brand-950/60 blur-3xl" aria-hidden />
+          <div className="absolute -top-40 -right-40 h-[28rem] w-[28rem] rounded-full bg-[radial-gradient(closest-side,rgba(10,159,227,0.45),transparent)] sm:animate-drift sm:h-[36rem] sm:w-[36rem]" aria-hidden />
+          <div className="absolute -bottom-48 -left-32 h-[28rem] w-[28rem] rounded-full bg-[radial-gradient(closest-side,rgba(0,15,61,0.6),transparent)]" aria-hidden />
 
-          <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 pt-28 pb-20 max-sm:gap-12 sm:px-6 sm:pt-36 sm:pb-28 lg:grid-cols-[1.1fr_1fr] lg:px-8 lg:pt-44 lg:pb-36">
-            <div className="text-center lg:text-left">
-              <span className="animate-fade-up inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-gold-400 sm:text-xs">
+          <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 pt-24 pb-20 max-sm:gap-8 sm:px-6 sm:pt-36 sm:pb-28 lg:grid-cols-[1.1fr_1fr] lg:px-8 lg:pt-44 lg:pb-36">
+            <div className="text-left sm:text-center lg:text-left">
+              <span className="animate-fade-up inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] sm:px-3.5 sm:py-1.5 sm:text-[11px] font-bold uppercase tracking-[0.18em] text-gold-400 sm:text-xs">
                 <span className="h-1.5 w-1.5 rounded-full bg-gold-500" /> Internet consulting since 2001
               </span>
-              <h1 style={delay(100)} className="animate-fade-up mt-6 text-[2.15rem] font-extrabold leading-[1.12] tracking-tight sm:text-5xl lg:text-[3.6rem]">
+              <h1 style={delay(100)} className="animate-fade-up mt-5 text-[2rem] font-extrabold leading-[1.15] tracking-tight sm:mt-6 sm:text-5xl lg:text-[3.6rem]">
                 Technology built around <span className="text-gold-500">your</span> business goals
               </h1>
-              <p style={delay(200)} className="animate-fade-up mx-auto mt-5 max-w-xl text-base leading-relaxed text-white/80 sm:mt-6 sm:text-lg lg:mx-0">
+              <p style={delay(200)} className="animate-fade-up mt-4 max-w-xl text-[15px] leading-relaxed text-white/80 sm:mx-auto sm:mt-6 sm:text-lg lg:mx-0">
                 Custom web development, Google Workspace, cloud computing and VoIP telephony, delivered by a small, capable US
                 team that guarantees project success.
               </p>
-              <div style={delay(300)} className="animate-fade-up mt-9 flex flex-col gap-3 sm:flex-row sm:justify-center lg:justify-start">
-                <a href="#contact" className="rounded-md bg-gold-500 px-7 py-4 text-sm font-bold uppercase tracking-wider text-brand-900 shadow-lg shadow-gold-500/25 transition hover:bg-gold-400">
+              <div style={delay(300)} className="animate-fade-up mt-7 grid grid-cols-2 gap-3 sm:mt-9 sm:flex sm:justify-center lg:justify-start">
+                <a href="#contact" className="rounded-md bg-gold-500 px-3 py-3.5 text-center text-[13px] font-bold uppercase tracking-wide text-brand-900 sm:px-7 sm:py-4 sm:text-sm sm:tracking-wider shadow-lg shadow-gold-500/25 transition hover:bg-gold-400">
                   Start a project
                 </a>
-                <a href="#services" className="rounded-md border border-white/35 px-7 py-4 text-sm font-bold uppercase tracking-wider text-white transition hover:bg-white/10">
+                <a href="#services" className="rounded-md border border-white/35 px-3 py-3.5 text-center text-[13px] font-bold uppercase tracking-wide text-white sm:px-7 sm:py-4 sm:text-sm sm:tracking-wider transition hover:bg-white/10">
                   Our services
                 </a>
               </div>
-              <ul style={delay(400)} className="animate-fade-up mt-10 hidden flex-wrap gap-x-6 gap-y-2 text-sm text-white/75 sm:flex sm:justify-center lg:justify-start">
+              <ul style={delay(400)} className="animate-fade-up mt-6 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-white/75 sm:mt-10 sm:justify-center sm:gap-x-6 sm:gap-y-2 sm:text-sm lg:justify-start">
                 {reasons.map((r) => (
                   <li key={r.title} className="flex items-center gap-2">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffc91f" strokeWidth="3" aria-hidden><path d="M5 12l5 5L20 7" /></svg>
@@ -159,20 +179,25 @@ export default function Home() {
               </ul>
             </div>
 
-            {/* Phones: one compact, tappable service list instead of the tile collage */}
-            <nav style={delay(400)} className="animate-fade-up -mt-4 sm:hidden" aria-label="Our services">
-              <ul className="divide-y divide-white/10 overflow-hidden rounded-2xl border border-white/15 bg-white/[0.07] backdrop-blur">
-                {services.map((s) => (
+            {/* Phones: compact 2x2 service grid, all four visible on the first screen */}
+            <nav style={delay(400)} className="animate-fade-up sm:hidden" aria-label="Our services">
+              <ul className="grid grid-cols-2 gap-2.5">
+                {services.map((s, i) => (
                   <li key={s.title}>
-                    <a href="#services" className="flex items-center gap-4 px-4 py-3.5 active:bg-white/10">
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-white/10 text-gold-400 [&_svg]:h-5 [&_svg]:w-5">
+                    <a
+                      href="#services"
+                      className={`flex h-full flex-col gap-2.5 rounded-xl border p-3.5 transition active:scale-[0.98] ${
+                        i === 0 ? "border-gold-500 bg-gold-500 text-brand-900" : "border-white/15 bg-white/[0.08] text-white"
+                      }`}
+                    >
+                      <span
+                        className={`grid h-9 w-9 place-items-center rounded-lg [&_svg]:h-5 [&_svg]:w-5 ${
+                          i === 0 ? "bg-brand-900 text-gold-500" : "bg-white/10 text-gold-400"
+                        }`}
+                      >
                         {s.icon}
                       </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-[15px] font-semibold leading-tight">{s.title}</span>
-                        <span className="block text-xs text-white/60">{s.points[0]}</span>
-                      </span>
-                      <span className="text-gold-500" aria-hidden>→</span>
+                      <span className="text-[13px] font-bold leading-tight">{s.title}</span>
                     </a>
                   </li>
                 ))}
@@ -185,7 +210,7 @@ export default function Home() {
                 {services.map((s, i) => (
                   <div
                     key={s.title}
-                    className={`rounded-2xl border border-white/15 p-4 backdrop-blur sm:p-6 ${
+                    className={`rounded-2xl border border-white/15 p-4 sm:p-6 ${
                       i === 1 ? "bg-gold-500 text-brand-900" : "bg-white/10 text-white"
                     } ${i % 2 === 1 ? "translate-y-6" : ""}`}
                   >
@@ -322,8 +347,10 @@ export default function Home() {
           </div>
         </section>
 
+        <RemoteSupport />
+
         {/* Careers */}
-        <section id="careers" className="px-5 pb-20 sm:px-6 sm:pb-28 lg:px-8">
+        <section id="careers" className="px-5 py-20 sm:px-6 sm:py-28 lg:px-8">
           <div data-reveal className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-gold-500 px-6 py-12 sm:px-14 sm:py-14">
             <div className="animate-drift absolute -right-16 -top-16 h-64 w-64 rounded-full bg-gold-400" aria-hidden />
             <div className="absolute -bottom-24 right-32 h-48 w-48 rounded-full bg-gold-600/40" aria-hidden />
@@ -374,13 +401,7 @@ export default function Home() {
               </dl>
 
               <div className="mt-8 overflow-hidden rounded-2xl border-4 border-white/20 bg-white/10 shadow-xl">
-                <iframe
-                  title="Map of the Accunet Inc. office"
-                  src={`https://www.google.com/maps?q=${encodeURIComponent(ADDRESS)}&output=embed`}
-                  className="h-56 w-full sm:h-64"
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                />
+                <MapEmbed address={ADDRESS} />
               </div>
             </div>
 
@@ -407,6 +428,7 @@ export default function Home() {
               {services.map((s) => (
                 <li key={s.title}><a href="#services" className="hover:text-gold-400">{s.title}</a></li>
               ))}
+              <li><a href="#remote-support" className="hover:text-gold-400">Remote IT Support</a></li>
             </ul>
           </div>
           <div>

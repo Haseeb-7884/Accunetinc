@@ -2,6 +2,8 @@
 // every answer below is written from the website's own content, and a small
 // keyword matcher picks the best one for what the visitor typed.
 
+import { PLANS, SUPPORT_APP, priceSummary } from "../remoteSupportConfig";
+
 export type Action = { label: string; href: string };
 
 export type Reply = {
@@ -19,13 +21,20 @@ type Intent = {
   reply: Reply;
 };
 
-export const EMAIL = "info@accunetinc.net";
-export const ADDRESS = "39270 Paseo Padre Pkwy, Fremont, CA 94538";
+import { ADDRESS, EMAIL } from "../../lib/site";
 
 const CONTACT: Action = { label: "Contact form", href: "#contact" };
 const EMAIL_US: Action = { label: "Email us", href: `mailto:${EMAIL}` };
+const SEE_PLANS: Action = { label: "See plans", href: "#support-plans" };
+const DOWNLOAD_APP: Action = { label: "Download support app", href: SUPPORT_APP.url };
 
-export const STARTER_SUGGESTIONS = ["What services do you offer?", "How much does a website cost?", "Where are you located?", "Are you hiring?"];
+const REMOTE_PRICING: Reply = {
+  text: `Remote IT support has simple, upfront prices: ${priceSummary()}. Extra time is only added after you approve it.`,
+  actions: [SEE_PLANS],
+  suggestions: ["How does remote support work?", "Is remote access safe?"],
+};
+
+export const STARTER_SUGGESTIONS = ["What services do you offer?", "Can you fix my computer remotely?", "How much does a website cost?", "Where are you located?", "Are you hiring?"];
 
 export const WELCOME: Reply = {
   text: "Hi! I'm the Accunet assistant. I can tell you about our services, how we work, our team, or how to get in touch. What would you like to know?",
@@ -59,9 +68,9 @@ const intents: Intent[] = [
     id: "services",
     keywords: ["services", "service", "offer", "provide", "what do you do", "what you do", "help with", "solutions", "capabilities"],
     reply: {
-      text: "We offer four main services:\n• Website development\n• Google Workspace (formerly G Suite)\n• Cloud computing on AWS, Google Cloud and Azure\n• VoIP business telephony\n\nEvery solution is custom-built around your goals. Which one would you like to hear more about?",
+      text: "We offer five main services:\n• Website development\n• Google Workspace (formerly G Suite)\n• Cloud computing on AWS, Google Cloud and Azure\n• VoIP business telephony\n• Remote IT support for computer and software problems\n\nEvery solution is custom-built around your goals. Which one would you like to hear more about?",
       actions: [{ label: "See services", href: "#services" }],
-      suggestions: ["Website development", "Google Workspace", "Cloud computing", "VoIP"],
+      suggestions: ["Website development", "Google Workspace", "Cloud computing", "VoIP", "Remote IT support"],
     },
   },
   {
@@ -105,8 +114,8 @@ const intents: Intent[] = [
     weight: 1.5,
     keywords: ["price", "pricing", "cost", "costs", "how much", "quote", "estimate", "budget", "rates", "charge", "fee", "package", "packages", "plan", "plans", "cheap", "affordable"],
     reply: {
-      text: "We don't sell fixed packages. Each solution is custom, so pricing depends on your goals and scope. Tell us a little about your project and we'll send you a clear estimate with timeline and budget.",
-      actions: [{ label: "Request a quote", href: "#contact" }, EMAIL_US],
+      text: `For websites, cloud and other projects we don't sell fixed packages. Each solution is custom, so pricing depends on your goals and scope, and we'll send you a clear estimate. Remote IT support is the exception, with fixed prices starting at ${PLANS[0].price} ${PLANS[0].unit}.`,
+      actions: [{ label: "Request a quote", href: "#contact" }, SEE_PLANS],
     },
   },
   {
@@ -162,6 +171,33 @@ const intents: Intent[] = [
     },
   },
   {
+    id: "remote",
+    keywords: ["remote", "remote support", "remote access", "remotely", "it support", "tech support", "technical support", "fix my computer", "computer", "laptop", "pc", "repair", "fix", "virus", "malware", "slow", "broken", "error", "errors", "crash", "crashing", "not working", "troubleshoot", "printer", "driver", "install", "outlook", "software", "hacked", "anydesk", "teamviewer", "rustdesk", "screen sharing"],
+    reply: {
+      text: `Yes! Our technicians can fix most software problems remotely, such as a slow computer, viruses, errors, email setup, printers and software installs. How it works:\n1. Book and pay for a session online.\n2. Download the small ${SUPPORT_APP.name} support app.\n3. Read us your session code. You watch everything and can end the session anytime.\n4. We fix the problem. If it needs more time, we ask you first.`,
+      actions: [SEE_PLANS, DOWNLOAD_APP],
+      suggestions: ["How much is remote support?", "Is remote access safe?", "What if I need more time?"],
+    },
+  },
+  {
+    id: "remote_safety",
+    keywords: ["safe", "safety", "secure", "security", "privacy", "private", "consent", "permission", "control", "access my", "my files", "my data", "passwords", "spy", "scam"],
+    reply: {
+      text: "Yes, it's safe and you stay in control:\n• We only connect when you share your session code.\n• You see everything we do and can disconnect with one click.\n• We only open what's needed for the fix, and never store your files or passwords.\n• Access ends when the session ends.\n• Only the computer's owner, or someone they authorize, can start a session.",
+      actions: [{ label: "Read more", href: "#remote-support" }],
+      suggestions: ["How much is remote support?", "How does remote support work?"],
+    },
+  },
+  {
+    id: "remote_extra",
+    weight: 1.6,
+    keywords: ["more time", "extra time", "extend", "additional", "more help", "another session", "longer", "over time", "takes longer", "monthly plan", "care plan", "subscription"],
+    reply: {
+      text: `No problem. If a job needs more than one session, our technician tells you first. Once you approve, you can add ${PLANS[2].name} at ${PLANS[2].price} ${PLANS[2].unit}. If you need help regularly, the ${PLANS[1].name} (${PLANS[1].price} ${PLANS[1].unit}) includes up to 5 sessions a month with priority scheduling.`,
+      actions: [SEE_PLANS],
+    },
+  },
+  {
     id: "careers",
     keywords: ["job", "jobs", "career", "careers", "hiring", "hire me", "vacancy", "vacancies", "work for you", "join", "apply", "position", "openings", "internship", "employment"],
     reply: {
@@ -204,6 +240,7 @@ export function answer(input: string): Reply {
 
   let best: Intent | null = null;
   let bestScore = 0;
+  const scores: Record<string, number> = {};
 
   for (const intent of intents) {
     let score = 0;
@@ -219,11 +256,19 @@ export function answer(input: string): Reply {
     score *= intent.weight ?? 1;
     // Greetings and thanks only win when nothing more specific was asked.
     if ((intent.id === "greeting" || intent.id === "thanks") && score > 0) score = Math.min(score, 0.9);
+    scores[intent.id] = score;
     if (score > bestScore) {
       bestScore = score;
       best = intent;
     }
   }
 
+  // Remote support questions often mix topics. A specific angle (price, safety)
+  // beats the general remote-support answer.
+  const remoteTopic = (scores.remote ?? 0) > 0;
+  if ((scores.pricing ?? 0) > 0 && (remoteTopic || best?.id === "remote_extra")) return REMOTE_PRICING;
+  if ((scores.remote_safety ?? 0) > 0 && (remoteTopic || best?.id === "remote_safety")) {
+    return intents.find((i) => i.id === "remote_safety")!.reply;
+  }
   return best ? best.reply : FALLBACK;
 }
