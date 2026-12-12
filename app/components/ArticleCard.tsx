@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ArticleArt from "./ArticleArt";
 import { formatDate, type Article } from "../lib/insights";
 
 const categoryColor: Record<Article["category"], string> = {
@@ -17,12 +18,8 @@ export default function ArticleCard({ article, featured = false }: { article: Ar
         featured ? "lg:flex-row" : ""
       }`}
     >
-      {/* Simple branded cover instead of photos: no image downloads */}
-      <div
-        className={`bg-grid relative flex items-end bg-gradient-to-br from-brand-700 to-sky-500 p-5 ${featured ? "h-44 lg:h-auto lg:w-2/5" : "h-36"}`}
-        aria-hidden
-      >
-        <span className="text-4xl font-extrabold text-white/25">{article.category}</span>
+      <div className={`relative overflow-hidden bg-brand-700 ${featured ? "aspect-[16/9] lg:aspect-auto lg:w-2/5" : "aspect-[16/9]"}`}>
+        <ArticleArt article={article} className="absolute inset-0 h-full w-full transition-transform duration-500 group-hover:scale-105" />
       </div>
       <div className={`flex flex-1 flex-col p-6 ${featured ? "lg:p-8" : ""}`}>
         <div className="flex items-center gap-3 text-xs">

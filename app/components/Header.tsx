@@ -12,6 +12,7 @@ const links = [
   { href: "/#remote-support", label: "Remote support" },
   { href: "/deals", label: "Deals" },
   { href: "/insights", label: "Insights" },
+  { href: "/faq", label: "FAQs" },
 ];
 
 // Extra links only in the phone menu.
@@ -67,6 +68,7 @@ export default function Header() {
   // Lock page scroll while the phone menu is open; close it on Escape or when the screen gets wide.
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
+    document.documentElement.style.overflow = open ? "hidden" : "";
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     const mq = window.matchMedia("(min-width: 1024px)");
     const onMq = () => mq.matches && setOpen(false);
@@ -74,6 +76,7 @@ export default function Header() {
     mq.addEventListener("change", onMq);
     return () => {
       document.body.style.overflow = "";
+      document.documentElement.style.overflow = "";
       window.removeEventListener("keydown", onKey);
       mq.removeEventListener("change", onMq);
     };
@@ -129,37 +132,60 @@ export default function Header() {
     </header>
 
       {/* Sits outside the header: the header's backdrop blur would otherwise trap this fixed panel inside it. */}
+      {/* Height is the *visible* screen (dvh) minus the bar, so the browser's own toolbars can
+          never cover the last items; the panel scrolls on its own and keeps the page still. */}
       <div
         id="mobile-menu"
-        className={`fixed inset-x-0 top-16 bottom-0 z-40 overflow-y-auto bg-brand-800 sm:top-20 lg:hidden ${
+        className={`fixed inset-x-0 top-16 z-40 h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain bg-brand-800 sm:top-20 sm:h-[calc(100dvh-5rem)] lg:hidden ${
           open ? "block" : "hidden"
         }`}
       >
-        <ul className="flex flex-col px-5 pt-4 sm:px-6">
-          {[...links, ...mobileExtra].map((l) => (
-            <li key={l.href} className="border-b border-white/10">
-              <Link
-                href={l.href}
-                tabIndex={open ? 0 : -1}
-                onClick={() => setOpen(false)}
-                className="flex items-center justify-between py-4 text-lg font-semibold text-white"
-              >
-                {l.label}
-                <span className="text-gold-500" aria-hidden>→</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <div className="px-5 pt-8 sm:px-6">
-          <Link
-            href="/help-desk"
-            tabIndex={open ? 0 : -1}
-            onClick={() => setOpen(false)}
-            className="block rounded-md bg-gold-500 py-4 text-center font-bold text-brand-900"
-          >
-            Get support
-          </Link>
-          <p className="mt-6 text-center text-sm text-white/60">info@accunetinc.net</p>
+        <div className="mx-auto flex min-h-full max-w-xl flex-col px-5 pt-3 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] sm:px-6">
+          <ul className="flex flex-col">
+            {links.map((l) => (
+              <li key={l.href} className="border-b border-white/10">
+                <Link
+                  href={l.href}
+                  tabIndex={open ? 0 : -1}
+                  onClick={() => setOpen(false)}
+                  className={`flex items-center justify-between py-3 text-base font-semibold [@media(min-height:700px)]:py-3.5 [@media(min-height:700px)]:text-lg ${
+                    isActive(l.href) ? "text-gold-500" : "text-white"
+                  }`}
+                >
+                  {l.label}
+                  <span className="text-gold-500" aria-hidden>→</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.2em] text-white/50">More</p>
+          <ul className="mt-2 grid grid-cols-2 gap-2">
+            {mobileExtra.map((l) => (
+              <li key={l.href}>
+                <Link
+                  href={l.href}
+                  tabIndex={open ? 0 : -1}
+                  onClick={() => setOpen(false)}
+                  className="flex h-11 items-center rounded-lg bg-white/5 px-3 text-sm font-medium text-white/90 ring-1 ring-white/10 hover:bg-white/10"
+                >
+                  <span className="truncate">{l.label}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-auto pt-6">
+            <Link
+              href="/help-desk"
+              tabIndex={open ? 0 : -1}
+              onClick={() => setOpen(false)}
+              className="block rounded-md bg-gold-500 py-3.5 text-center font-bold text-brand-900"
+            >
+              Get support
+            </Link>
+            <p className="mt-4 text-center text-sm text-white/60">info@accunetinc.net</p>
+          </div>
         </div>
       </div>
     </>

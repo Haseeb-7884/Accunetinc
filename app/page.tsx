@@ -1,7 +1,10 @@
+import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import ContactForm from "./components/ContactForm";
 import ToolsHub from "./components/ToolsHub";
 import LatestInsights from "./components/LatestInsights";
+import FaqList from "./components/FaqList";
+import { HOME_FAQS, faqJsonLd } from "./lib/faqs";
 import RemoteSupport from "./components/RemoteSupport";
 import MapEmbed from "./components/MapEmbed";
 import { ADDRESS, EMAIL, SITE } from "./lib/site";
@@ -95,6 +98,7 @@ export default async function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(HOME_FAQS)) }} />
 
       <main id="main" className="flex-1">
         {/* Hero */}
@@ -334,6 +338,29 @@ export default async function Home() {
         </section>
 
         <LatestInsights />
+
+        {/* FAQs */}
+        <section id="faq" className="bg-slate-50 px-5 py-20 sm:px-6 sm:py-28 lg:px-8">
+          <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+            <div data-reveal className="lg:sticky lg:top-28 lg:self-start">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand-600">FAQs</p>
+              <h2 className="mt-3 text-[1.75rem] font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl">Questions we hear often</h2>
+              <span className="mt-5 block h-1 w-14 rounded-full bg-gold-500" aria-hidden />
+              <p className="mt-5 text-slate-600">Quick answers about our services, remote support and IT deals.</p>
+              <div className="mt-8 rounded-2xl bg-brand-700 p-6 text-white shadow-xl shadow-brand-700/20">
+                <p className="text-lg font-bold">Can&apos;t find your answer?</p>
+                <p className="mt-1 text-sm text-white/75">Browse all the questions, or ask our team directly.</p>
+                <div className="mt-5 flex flex-wrap gap-2">
+                  <Link href="/faq" className="inline-flex h-10 items-center rounded-lg bg-gold-500 px-4 text-sm font-bold text-brand-900 hover:bg-gold-400">See all FAQs</Link>
+                  <Link href="#contact" className="inline-flex h-10 items-center rounded-lg bg-white/10 px-4 text-sm font-semibold ring-1 ring-white/25 hover:bg-white/20">Ask a question</Link>
+                </div>
+              </div>
+            </div>
+            <div data-reveal style={delay(120)}>
+              <FaqList items={HOME_FAQS} group="faq-home" openFirst />
+            </div>
+          </div>
+        </section>
 
         {/* Contact */}
         <section id="contact" className="relative overflow-hidden bg-sky-500">

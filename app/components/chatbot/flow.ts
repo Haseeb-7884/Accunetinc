@@ -30,6 +30,7 @@ export const NODES: Record<string, Node> = {
       { label: "💲 Prices & plans", to: "prices" },
       { label: "🛒 IT deals & vendors", to: "deals" },
       { label: "🏢 About Accunet", to: "about" },
+      { label: "❓ FAQs", to: "faq" },
       { label: "✉️ Talk to a person", to: "contact" },
     ],
   },
@@ -107,6 +108,21 @@ export const NODES: Record<string, Node> = {
     text: "Vendors can list their products with us:\n1. Apply on the Partners page.\n2. Once approved, you get a vendor dashboard.\n3. Add products with photos and your product links.\n4. We share them through tracked links, and you pay commission only on real sales.",
     actions: [{ label: "Apply as a vendor", href: "/partners" }, { label: "Partner login", href: "/login" }],
     options: [{ label: "How do your links work?", to: "affiliate" }],
+  },
+
+  faq: {
+    text: "Our FAQ page answers the most common questions in five topics: general, services, remote IT support, IT deals, and vendors. Pick a topic to jump straight to it.",
+    actions: [
+      { label: "All FAQs", href: "/faq" },
+      { label: "Remote support FAQs", href: "/faq#remote-support" },
+      { label: "Deals FAQs", href: "/faq#deals" },
+      { label: "Vendor FAQs", href: "/faq#vendors" },
+    ],
+    options: [
+      { label: "Is remote support safe?", to: "remote_safety" },
+      { label: "How do your links work?", to: "affiliate" },
+      { label: "Talk to a person", to: "contact" },
+    ],
   },
 
   // About

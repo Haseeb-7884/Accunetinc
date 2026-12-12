@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import PageHero from "../../components/PageHero";
+import ArticleArt from "../../components/ArticleArt";
 import ArticleCard from "../../components/ArticleCard";
 import { ARTICLES, formatDate, getArticle, type Block } from "../../lib/insights";
 import { SITE } from "../../lib/site";
@@ -87,6 +88,9 @@ export default async function ArticlePage({ params }: PageProps<"/insights/[slug
       </PageHero>
 
       <article className="mx-auto max-w-3xl px-5 py-12 text-[17px] sm:px-6 sm:py-16">
+        <div className="mb-10 overflow-hidden rounded-2xl shadow-lg ring-1 ring-black/5">
+          <ArticleArt article={article} className="block aspect-[16/9] h-auto w-full" />
+        </div>
         <p className="text-lg font-medium leading-relaxed text-ink sm:text-xl">{article.excerpt}</p>
         {article.body.map((block, i) => (
           <Render key={i} block={block} />

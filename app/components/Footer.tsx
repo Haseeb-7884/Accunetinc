@@ -21,6 +21,7 @@ const columns = [
       { href: "/tools/system-check", label: "System Check" },
       { href: "/insights", label: "IT Insights" },
       { href: "/deals", label: "IT Deals" },
+      { href: "/faq", label: "FAQs" },
     ],
   },
 ];
