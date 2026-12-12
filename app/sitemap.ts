@@ -1,6 +1,16 @@
 import type { MetadataRoute } from "next";
 import { SITE } from "./lib/site";
+import { ARTICLES } from "./lib/insights";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [{ url: SITE.url, changeFrequency: "monthly", priority: 1 }];
+  return [
+    { url: SITE.url, changeFrequency: "monthly", priority: 1 },
+    { url: `${SITE.url}/help-desk`, changeFrequency: "yearly", priority: 0.8 },
+    { url: `${SITE.url}/tools/system-check`, changeFrequency: "yearly", priority: 0.7 },
+    { url: `${SITE.url}/insights`, changeFrequency: "weekly", priority: 0.7 },
+    { url: `${SITE.url}/deals`, changeFrequency: "daily", priority: 0.7 },
+    { url: `${SITE.url}/partners`, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${SITE.url}/book`, changeFrequency: "yearly", priority: 0.6 },
+    ...ARTICLES.map((a) => ({ url: `${SITE.url}/insights/${a.slug}`, lastModified: a.date, changeFrequency: "yearly" as const, priority: 0.6 })),
+  ];
 }

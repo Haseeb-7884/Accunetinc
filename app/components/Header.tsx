@@ -1,21 +1,42 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import Logo from "./Logo";
 
+// Shown in the desktop bar and the phone menu.
 const links = [
-  { href: "#services", label: "Services" },
-  { href: "#remote-support", label: "Remote support" },
-  { href: "#process", label: "How we work" },
-  { href: "#about", label: "About" },
-  { href: "#careers", label: "Careers" },
-  { href: "#contact", label: "Contact" },
+  { href: "/#services", label: "Services" },
+  { href: "/#it-tools", label: "IT Tools" },
+  { href: "/#remote-support", label: "Remote support" },
+  { href: "/deals", label: "Deals" },
+  { href: "/insights", label: "Insights" },
+];
+
+// Extra links only in the phone menu.
+const mobileExtra = [
+  { href: "/help-desk", label: "Help desk" },
+  { href: "/tools/system-check", label: "System check" },
+  { href: "/#about", label: "About" },
+  { href: "/partners", label: "Become a vendor" },
+  { href: "/#contact", label: "Contact" },
+  { href: "/login", label: "Partner login" },
 ];
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("");
+  const pathname = usePathname();
+
+  // Close the phone menu whenever the page changes.
+  const [lastPath, setLastPath] = useState(pathname);
+  if (lastPath !== pathname) {
+    setLastPath(pathname);
+    setOpen(false);
+    setActive("");
+  }
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 16);
@@ -24,12 +45,14 @@ export default function Header() {
 
     const observer = new IntersectionObserver(
       (entries) => {
-        for (const e of entries) if (e.isIntersecting) setActive(`#${e.target.id}`);
+        for (const e of entries) if (e.isIntersecting) setActive(`/#${e.target.id}`);
       },
       { rootMargin: "-45% 0px -50% 0px" },
     );
+    // Highlight the section in view (home page only).
     links.forEach((l) => {
-      const el = document.querySelector(l.href);
+      const id = l.href.split("#")[1];
+      const el = id && document.getElementById(id);
       if (el) observer.observe(el);
     });
 
@@ -37,7 +60,9 @@ export default function Header() {
       window.removeEventListener("scroll", onScroll);
       observer.disconnect();
     };
-  }, []);
+  }, [pathname]);
+
+  const isActive = (href: string) => (href.includes("#") ? active === href : pathname.startsWith(href));
 
   // Lock page scroll while the phone menu is open; close it on Escape or when the screen gets wide.
   useEffect(() => {
@@ -62,31 +87,31 @@ export default function Header() {
       }`}
     >
       <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:h-20 sm:px-6 lg:px-8" aria-label="Main">
-        <a href="#top" aria-label="Accunet Inc. home" onClick={() => setOpen(false)}>
+        <Link href="/" aria-label="Accunet Inc. home" onClick={() => setOpen(false)}>
           <Logo />
-        </a>
+        </Link>
 
         <ul className="hidden items-center gap-1 lg:flex">
-          {links.slice(0, 5).map((l) => (
+          {links.map((l) => (
             <li key={l.href}>
-              <a
+              <Link
                 href={l.href}
                 className={`rounded-md px-3 py-2 text-[13px] xl:px-4 font-semibold uppercase tracking-wider transition ${
-                  active === l.href ? "text-gold-500" : "text-white/85 hover:text-white"
+                  isActive(l.href) ? "text-gold-500" : "text-white/85 hover:text-white"
                 }`}
               >
                 {l.label}
-              </a>
+              </Link>
             </li>
           ))}
         </ul>
 
-        <a
-          href="#contact"
+        <Link
+          href="/help-desk"
           className="hidden rounded-md bg-gold-500 px-5 py-2.5 text-[13px] font-bold uppercase tracking-wider text-brand-900 transition hover:bg-gold-400 lg:inline-block"
         >
-          Contact us
-        </a>
+          Get support
+        </Link>
 
         <button
           type="button"
@@ -111,29 +136,29 @@ export default function Header() {
         }`}
       >
         <ul className="flex flex-col px-5 pt-4 sm:px-6">
-          {links.map((l) => (
+          {[...links, ...mobileExtra].map((l) => (
             <li key={l.href} className="border-b border-white/10">
-              <a
+              <Link
                 href={l.href}
                 tabIndex={open ? 0 : -1}
                 onClick={() => setOpen(false)}
-                className="flex items-center justify-between py-5 text-lg font-semibold text-white"
+                className="flex items-center justify-between py-4 text-lg font-semibold text-white"
               >
                 {l.label}
                 <span className="text-gold-500" aria-hidden>→</span>
-              </a>
+              </Link>
             </li>
           ))}
         </ul>
         <div className="px-5 pt-8 sm:px-6">
-          <a
-            href="#contact"
+          <Link
+            href="/help-desk"
             tabIndex={open ? 0 : -1}
             onClick={() => setOpen(false)}
             className="block rounded-md bg-gold-500 py-4 text-center font-bold text-brand-900"
           >
-            Start a project
-          </a>
+            Get support
+          </Link>
           <p className="mt-6 text-center text-sm text-white/60">info@accunetinc.net</p>
         </div>
       </div>

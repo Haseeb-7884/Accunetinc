@@ -1,18 +1,21 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { answer, WELCOME, type Reply } from "./knowledge";
+import { useEffect, useRef, useState } from "react";
+import { NODES, type Node } from "./flow";
+import type { Action } from "./knowledge";
 
-type Message = { id: number; from: "bot" | "user"; reply: Reply };
+type Message = { id: number; from: "bot" | "user"; text: string; actions?: Action[] };
 
 let nextId = 1;
+const botMessage = (node: Node): Message => ({ id: nextId++, from: "bot", text: node.text, actions: node.actions });
 
 export default function ChatPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const [messages, setMessages] = useState<Message[]>([{ id: nextId++, from: "bot", reply: WELCOME }]);
+  const [messages, setMessages] = useState<Message[]>(() => [botMessage(NODES.root)]);
+  const [path, setPath] = useState<string[]>(["root"]); // visited nodes, for Back
   const [typing, setTyping] = useState(false);
-  const [input, setInput] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const firstOption = useRef<HTMLButtonElement>(null);
+  const current = NODES[path[path.length - 1]] ?? NODES.root;
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
@@ -20,43 +23,35 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
 
   useEffect(() => {
     if (!open) return;
-    // Focus the input on larger screens; on phones this would pop the keyboard up immediately.
-    if (window.matchMedia("(min-width: 640px)").matches) inputRef.current?.focus();
+    if (window.matchMedia("(min-width: 640px)").matches) firstOption.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
-  function ask(question: string) {
-    const q = question.trim();
-    if (!q || typing) return;
-    setMessages((m) => [...m, { id: nextId++, from: "user", reply: { text: q } }]);
-    setInput("");
+  function choose(label: string, to: string, nextPath: string[]) {
+    if (typing || !NODES[to]) return;
+    setMessages((m) => [...m, { id: nextId++, from: "user", text: label.replace(/^[^\p{L}\p{N}]+/u, "") }]);
     setTyping(true);
     // A short pause so the reply feels conversational.
     setTimeout(() => {
-      setMessages((m) => [...m, { id: nextId++, from: "bot", reply: answer(q) }]);
+      setMessages((m) => [...m, botMessage(NODES[to])]);
+      setPath(nextPath);
       setTyping(false);
-    }, 450 + Math.min(q.length * 8, 400));
-  }
-
-  function onSubmit(e: FormEvent) {
-    e.preventDefault();
-    ask(input);
+    }, 420);
   }
 
   function reset() {
-    setMessages([{ id: nextId++, from: "bot", reply: WELCOME }]);
+    setMessages([botMessage(NODES.root)]);
+    setPath(["root"]);
   }
-
-  const last = messages[messages.length - 1];
 
   return (
     <section
       role="dialog"
       aria-label="Accunet assistant"
       aria-hidden={!open}
-      className={`fixed z-[56] flex flex-col overflow-hidden bg-white shadow-2xl shadow-brand-950/30 max-sm:inset-0 sm:right-6 sm:bottom-24 sm:h-[min(600px,calc(100dvh-8rem))] sm:w-[380px] sm:rounded-2xl sm:border sm:border-slate-200 ${
+      className={`fixed z-[56] flex flex-col overflow-hidden bg-white shadow-2xl shadow-brand-950/30 max-sm:inset-0 sm:right-6 sm:bottom-24 sm:h-[min(620px,calc(100dvh-8rem))] sm:w-[380px] sm:rounded-2xl sm:border sm:border-slate-200 ${
         open ? "animate-fade-up" : "hidden"
       }`}
     >
@@ -70,7 +65,7 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-bold leading-tight">Accunet Assistant</p>
-          <p className="text-xs text-white/70">Instant answers about our services</p>
+          <p className="text-xs text-white/70">Tap an option to get answers</p>
         </div>
         <button type="button" onClick={reset} className="rounded-md p-2 text-white/80 hover:bg-white/10 hover:text-white" aria-label="Restart chat" title="Restart chat">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -89,27 +84,27 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
       <div ref={listRef} className="flex-1 space-y-4 overflow-y-auto overscroll-contain bg-brand-50/60 px-4 py-5" aria-live="polite">
         {messages.map((m) => (
           <div key={m.id} className={`flex ${m.from === "user" ? "justify-end" : "justify-start"}`}>
-            <div className="max-w-[85%]">
+            <div className="max-w-[88%]">
               <div
                 className={`whitespace-pre-line rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
                   m.from === "user" ? "rounded-br-sm bg-brand-700 text-white" : "rounded-bl-sm border border-slate-200 bg-white text-ink"
                 }`}
               >
-                {m.reply.text}
+                {m.text}
               </div>
-              {m.reply.actions && (
+              {m.actions && m.actions.length > 0 && (
                 <div className="mt-2 flex flex-wrap gap-2">
-                  {m.reply.actions.map((a) => {
+                  {m.actions.map((a) => {
                     const external = a.href.startsWith("http");
                     return (
                       <a
-                        key={a.label}
+                        key={a.href}
                         href={a.href}
-                        onClick={() => a.href.startsWith("#") && window.innerWidth < 640 && onClose()}
+                        onClick={() => a.href.startsWith("/") && window.innerWidth < 640 && onClose()}
                         {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                         className="rounded-lg bg-gold-500 px-3 py-1.5 text-xs font-bold text-brand-900 transition hover:bg-gold-400"
                       >
-                        {a.label}
+                        {a.label} →
                       </a>
                     );
                   })}
@@ -130,46 +125,44 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
         )}
       </div>
 
-      {/* Quick replies for the latest bot message */}
-      {!typing && last.from === "bot" && last.reply.suggestions && (
-        <div className="flex gap-2 overflow-x-auto border-t border-slate-100 bg-white px-4 py-3 [scrollbar-width:none]">
-          {last.reply.suggestions.map((s) => (
+      {/* Choices for the current step */}
+      <div className="border-t border-slate-200 bg-white px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <p className="px-1 pb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">Choose an option</p>
+        <div className="grid max-h-[40vh] grid-cols-2 gap-2 overflow-y-auto sm:max-h-56">
+          {current.options.map((o, i) => (
             <button
-              key={s}
+              key={o.to + o.label}
+              ref={i === 0 ? firstOption : undefined}
               type="button"
-              onClick={() => ask(s)}
-              className="shrink-0 rounded-full border border-brand-600/30 px-3.5 py-1.5 text-xs font-semibold text-brand-700 transition hover:bg-brand-50"
+              disabled={typing}
+              onClick={() => choose(o.label, o.to, [...path, o.to])}
+              className={`rounded-xl border border-brand-600/25 bg-brand-50/50 px-3 py-2.5 text-left text-[13px] font-semibold leading-snug text-brand-800 transition hover:border-brand-600 hover:bg-brand-50 disabled:opacity-50 ${
+                current.options.length % 2 === 1 && i === current.options.length - 1 ? "col-span-2" : ""
+              }`}
             >
-              {s}
+              {o.label}
             </button>
           ))}
         </div>
-      )}
-
-      {/* Input */}
-      <form onSubmit={onSubmit} className="flex items-center gap-2 border-t border-slate-200 bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <label htmlFor="chat-input" className="sr-only">Type your question</label>
-        <input
-          ref={inputRef}
-          id="chat-input"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Type your question…"
-          autoComplete="off"
-          maxLength={300}
-          className="min-w-0 flex-1 rounded-full border border-slate-200 bg-slate-50 px-4 py-2.5 text-base outline-none transition focus:border-brand-600 focus:bg-white sm:text-sm"
-        />
-        <button
-          type="submit"
-          disabled={!input.trim() || typing}
-          aria-label="Send"
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-700 text-white transition hover:bg-brand-800 disabled:opacity-40"
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-            <path d="M5 12h14M13 6l6 6-6 6" />
-          </svg>
-        </button>
-      </form>
+        {path.length > 1 && (
+          <div className="mt-2 flex gap-2">
+            <button
+              type="button"
+              disabled={typing}
+              onClick={() => {
+                const back = path.slice(0, -1);
+                choose("Back", back[back.length - 1], back);
+              }}
+              className="flex-1 rounded-lg px-3 py-2 text-xs font-bold text-slate-500 hover:bg-slate-100"
+            >
+              ← Back
+            </button>
+            <button type="button" disabled={typing} onClick={() => choose("Main menu", "root", ["root"])} className="flex-1 rounded-lg px-3 py-2 text-xs font-bold text-slate-500 hover:bg-slate-100">
+              ⌂ Main menu
+            </button>
+          </div>
+        )}
+      </div>
     </section>
   );
 }

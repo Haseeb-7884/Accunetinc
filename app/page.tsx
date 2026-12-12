@@ -1,11 +1,12 @@
 import type { CSSProperties, ReactNode } from "react";
-import Header from "./components/Header";
 import ContactForm from "./components/ContactForm";
-import Logo from "./components/Logo";
-import ChatLauncher from "./components/chatbot/ChatLauncher";
+import ToolsHub from "./components/ToolsHub";
+import LatestInsights from "./components/LatestInsights";
 import RemoteSupport from "./components/RemoteSupport";
 import MapEmbed from "./components/MapEmbed";
 import { ADDRESS, EMAIL, SITE } from "./lib/site";
+import { getServices } from "./lib/services";
+import ServiceIcon from "./components/ServiceIcon";
 
 const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
@@ -37,51 +38,6 @@ function SectionHeading({ eyebrow, title, text, light = false }: { eyebrow: stri
     </div>
   );
 }
-
-const services = [
-  {
-    title: "Website Development",
-    text: "Brand-new builds and redesigns that look professional, load quickly and offer the latest functionality to your users.",
-    points: ["Custom design & UX", "PHP, WordPress & Java", "Search engine optimization"],
-    icon: (
-      <Icon>
-        <rect x="3" y="4" width="18" height="14" rx="2" />
-        <path d="M3 8h18M8 21h8M12 18v3M9 12l-2 2 2 2M15 12l2 2-2 2" />
-      </Icon>
-    ),
-  },
-  {
-    title: "Google Workspace",
-    text: "Gmail, Docs, Drive and Calendar for business (formerly G Suite), with migration and support services included.",
-    points: ["Professional email", "Data migration", "Admin & user support"],
-    icon: (
-      <Icon>
-        <rect x="3" y="5" width="18" height="14" rx="2" />
-        <path d="M3 7l9 6 9-6" />
-      </Icon>
-    ),
-  },
-  {
-    title: "Cloud Computing",
-    text: "Custom solutions and ongoing support for your environments on AWS, Google Cloud and Microsoft Azure.",
-    points: ["AWS · Google Cloud · Azure", "Cloud migration", "DevOps & monitoring"],
-    icon: (
-      <Icon>
-        <path d="M7 18a4.5 4.5 0 01-.6-8.96A6 6 0 0118 9.5a4 4 0 01-.5 8.5H7z" />
-      </Icon>
-    ),
-  },
-  {
-    title: "VoIP Telephony",
-    text: "Modern business phone systems that work from any desk or device, and reduce your phone bill by 50% or more.",
-    points: ["Save 50% or more", "Smart call routing", "Desk, mobile & remote"],
-    icon: (
-      <Icon>
-        <path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z" />
-      </Icon>
-    ),
-  },
-];
 
 const stats = [
   { value: "2001", label: "Founded in Fremont, CA" },
@@ -132,15 +88,13 @@ const jsonLd = {
   knowsAbout: ["Web development", "Google Workspace", "Cloud computing", "VoIP telephony", "Remote IT support"],
 };
 
-export default function Home() {
+export default async function Home() {
+  const all = (await getServices()).map((s) => ({ ...s, text: s.summary, icon: <ServiceIcon name={s.icon} /> }));
+  const services = all.slice(0, 4); // hero tiles
+
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded focus:bg-white focus:px-4 focus:py-2 focus:text-ink">
-        Skip to content
-      </a>
-      <Header />
-      <ChatLauncher />
 
       <main id="main" className="flex-1">
         {/* Hero */}
@@ -258,8 +212,8 @@ export default function Home() {
               text="We don't offer packages. Each solution starts with understanding your organization's long-term goals, then uses modern technology to reach them."
             />
 
-            <div className="mt-12 grid gap-5 sm:mt-16 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
-              {services.map((s, i) => (
+            <div className={`mt-12 grid gap-5 sm:mt-16 sm:grid-cols-2 lg:gap-6 ${all.length % 3 === 0 && all.length !== 6 ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
+              {all.map((s, i) => (
                 <div key={s.title} data-reveal style={delay(i * 100)} className="flex">
                 <article
                   className="group relative flex w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 transition duration-300 hover:-translate-y-1 hover:border-brand-600/40 hover:shadow-xl hover:shadow-brand-700/10 sm:p-7"
@@ -276,12 +230,22 @@ export default function Home() {
                       </li>
                     ))}
                   </ul>
+                  {(s.price_label || s.cta_url) && (
+                    <div className="mt-5 flex items-center justify-between gap-3">
+                      {s.price_label && <span className="text-sm font-bold text-brand-700">{s.price_label}</span>}
+                      <a href={s.cta_url || `/?service=${encodeURIComponent(s.title)}#contact`} className="ml-auto text-sm font-bold text-brand-700 hover:text-brand-800">
+                        {s.cta_label || "Get started"} <span aria-hidden>→</span>
+                      </a>
+                    </div>
+                  )}
                 </article>
                 </div>
               ))}
             </div>
           </div>
         </section>
+
+        <ToolsHub />
 
         {/* Process */}
         <section id="process" className="relative bg-brand-800 text-white">
@@ -369,6 +333,8 @@ export default function Home() {
           </div>
         </section>
 
+        <LatestInsights />
+
         {/* Contact */}
         <section id="contact" className="relative overflow-hidden bg-sky-500">
           <Chevron className="text-white" />
@@ -406,44 +372,12 @@ export default function Home() {
             </div>
 
             <div data-reveal style={delay(150)} className="lg:col-span-3">
-              <ContactForm />
+              <ContactForm services={all.map((s) => s.title)} />
             </div>
           </div>
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="bg-brand-950 text-white/65">
-        <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
-          <div className="lg:col-span-2">
-            <a href="#top" aria-label="Back to top"><Logo /></a>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed">
-              Internet consulting since 2001: web development, Google Workspace, cloud computing and VoIP telephony for businesses
-              that want technology built around their goals.
-            </p>
-          </div>
-          <div>
-            <h3 className="text-sm font-bold uppercase tracking-wider text-white">Services</h3>
-            <ul className="mt-4 space-y-2.5 text-sm">
-              {services.map((s) => (
-                <li key={s.title}><a href="#services" className="hover:text-gold-400">{s.title}</a></li>
-              ))}
-              <li><a href="#remote-support" className="hover:text-gold-400">Remote IT Support</a></li>
-            </ul>
-          </div>
-          <div>
-            <h3 className="text-sm font-bold uppercase tracking-wider text-white">Get in touch</h3>
-            <ul className="mt-4 space-y-2.5 text-sm">
-              <li>{ADDRESS}</li>
-              <li><a href={`mailto:${EMAIL}`} className="hover:text-gold-400">{EMAIL}</a></li>
-              <li><a href="#careers" className="hover:text-gold-400">Careers</a></li>
-            </ul>
-          </div>
-        </div>
-        <div className="border-t border-white/10">
-          <p className="mx-auto max-w-7xl px-5 py-6 text-center text-xs sm:px-6 lg:px-8">© 2004–2018 Accunet Inc. All rights reserved.</p>
-        </div>
-      </footer>
     </>
   );
 }

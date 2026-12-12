@@ -23,9 +23,9 @@ type Intent = {
 
 import { ADDRESS, EMAIL } from "../../lib/site";
 
-const CONTACT: Action = { label: "Contact form", href: "#contact" };
+const CONTACT: Action = { label: "Contact form", href: "/#contact" };
 const EMAIL_US: Action = { label: "Email us", href: `mailto:${EMAIL}` };
-const SEE_PLANS: Action = { label: "See plans", href: "#support-plans" };
+const SEE_PLANS: Action = { label: "See plans", href: "/#support-plans" };
 const DOWNLOAD_APP: Action = { label: "Download support app", href: SUPPORT_APP.url };
 
 const REMOTE_PRICING: Reply = {
@@ -34,7 +34,7 @@ const REMOTE_PRICING: Reply = {
   suggestions: ["How does remote support work?", "Is remote access safe?"],
 };
 
-export const STARTER_SUGGESTIONS = ["What services do you offer?", "Can you fix my computer remotely?", "How much does a website cost?", "Where are you located?", "Are you hiring?"];
+export const STARTER_SUGGESTIONS = ["What services do you offer?", "Can you fix my computer remotely?", "How do I open a ticket?", "How much does a website cost?", "Where are you located?"];
 
 export const WELCOME: Reply = {
   text: "Hi! I'm the Accunet assistant. I can tell you about our services, how we work, our team, or how to get in touch. What would you like to know?",
@@ -42,7 +42,7 @@ export const WELCOME: Reply = {
 };
 
 export const FALLBACK: Reply = {
-  text: `I'm not sure I understood that. I can help with our services, pricing, our process, careers and contact details. For anything else, our team is happy to help at ${EMAIL}.`,
+  text: `I'm not sure I understood that. I can help with our services, pricing, remote support, support tickets, our free System Check tool, IT tips, careers and contact details. For anything else, our team is happy to help at ${EMAIL}.`,
   actions: [CONTACT, EMAIL_US],
   suggestions: ["What services do you offer?", "How do you work?", "How can I contact you?"],
 };
@@ -69,7 +69,7 @@ const intents: Intent[] = [
     keywords: ["services", "service", "offer", "provide", "what do you do", "what you do", "help with", "solutions", "capabilities"],
     reply: {
       text: "We offer five main services:\n• Website development\n• Google Workspace (formerly G Suite)\n• Cloud computing on AWS, Google Cloud and Azure\n• VoIP business telephony\n• Remote IT support for computer and software problems\n\nEvery solution is custom-built around your goals. Which one would you like to hear more about?",
-      actions: [{ label: "See services", href: "#services" }],
+      actions: [{ label: "See services", href: "/#services" }],
       suggestions: ["Website development", "Google Workspace", "Cloud computing", "VoIP", "Remote IT support"],
     },
   },
@@ -115,7 +115,7 @@ const intents: Intent[] = [
     keywords: ["price", "pricing", "cost", "costs", "how much", "quote", "estimate", "budget", "rates", "charge", "fee", "package", "packages", "plan", "plans", "cheap", "affordable"],
     reply: {
       text: `For websites, cloud and other projects we don't sell fixed packages. Each solution is custom, so pricing depends on your goals and scope, and we'll send you a clear estimate. Remote IT support is the exception, with fixed prices starting at ${PLANS[0].price} ${PLANS[0].unit}.`,
-      actions: [{ label: "Request a quote", href: "#contact" }, SEE_PLANS],
+      actions: [{ label: "Request a quote", href: "/#contact" }, SEE_PLANS],
     },
   },
   {
@@ -123,7 +123,7 @@ const intents: Intent[] = [
     keywords: ["process", "how do you work", "how you work", "approach", "steps", "methodology", "timeline", "how long", "workflow", "get started", "start a project", "start"],
     reply: {
       text: "We work in four steps:\n1. Discover: we learn your organization's long-term goals.\n2. Plan: we design a custom solution with a clear scope, timeline and budget.\n3. Build: our full-time US team develops and migrates, keeping you informed.\n4. Support: after launch we maintain, optimize and grow it with you.",
-      actions: [{ label: "Start a project", href: "#contact" }],
+      actions: [{ label: "Start a project", href: "/#contact" }],
     },
   },
   {
@@ -131,7 +131,7 @@ const intents: Intent[] = [
     keywords: ["about", "who are you", "company", "accunet", "history", "founded", "since", "background", "team", "experience", "how old", "established"],
     reply: {
       text: "Accunet Inc. is an internet consulting company founded in 2001, with full-time staff in our US office in Fremont, California. We provide web design, application development, SEO and IT services, and we take on projects from clients committed to building high-end solutions.",
-      actions: [{ label: "About us", href: "#about" }],
+      actions: [{ label: "About us", href: "/#about" }],
       suggestions: ["What are your skills?", "What is your success rate?"],
     },
   },
@@ -140,7 +140,7 @@ const intents: Intent[] = [
     keywords: ["skills", "technologies", "tech stack", "stack", "java", "jquery", "javascript", "expertise", "languages", "frameworks"],
     reply: {
       text: "Our core skills are DevOps engineering, Java development, PHP & WordPress, and jQuery & JavaScript, alongside Google Workspace, AWS, Google Cloud and Azure.",
-      actions: [{ label: "Our skills", href: "#about" }],
+      actions: [{ label: "Our skills", href: "/#about" }],
     },
   },
   {
@@ -158,7 +158,7 @@ const intents: Intent[] = [
       text: `Our office is at ${ADDRESS}.`,
       actions: [
         { label: "Open in Maps", href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ADDRESS)}` },
-        { label: "See map", href: "#contact" },
+        { label: "See map", href: "/#contact" },
       ],
     },
   },
@@ -184,7 +184,7 @@ const intents: Intent[] = [
     keywords: ["safe", "safety", "secure", "security", "privacy", "private", "consent", "permission", "control", "access my", "my files", "my data", "passwords", "spy", "scam"],
     reply: {
       text: "Yes, it's safe and you stay in control:\n• We only connect when you share your session code.\n• You see everything we do and can disconnect with one click.\n• We only open what's needed for the fix, and never store your files or passwords.\n• Access ends when the session ends.\n• Only the computer's owner, or someone they authorize, can start a session.",
-      actions: [{ label: "Read more", href: "#remote-support" }],
+      actions: [{ label: "Read more", href: "/#remote-support" }],
       suggestions: ["How much is remote support?", "How does remote support work?"],
     },
   },
@@ -198,11 +198,38 @@ const intents: Intent[] = [
     },
   },
   {
+    id: "helpdesk",
+    weight: 1.3,
+    keywords: ["ticket", "tickets", "help desk", "helpdesk", "report a problem", "report an issue", "submit", "support request", "open a ticket", "raise a ticket", "issue"],
+    reply: {
+      text: "You can open a support ticket on our Help Desk page. Pick a category and priority, describe the problem, and you'll get a reference number straight away. You can also attach your system details so we can help faster.",
+      actions: [{ label: "Open a ticket", href: "/help-desk" }],
+      suggestions: ["Run a system check", "Can you fix my computer remotely?"],
+    },
+  },
+  {
+    id: "systemcheck",
+    weight: 1.3,
+    keywords: ["system check", "check my system", "check my computer", "check my pc", "system", "device info", "my specs", "browser version", "system info", "system details", "diagnostic", "diagnose", "specs", "internet speed", "speed test", "my connection", "latency", "ping", "what browser", "which browser"],
+    reply: {
+      text: "Our free System Check tool shows your operating system, browser, screen and connection type, and measures your response time to our server. You can copy the report or attach it to a ticket.",
+      actions: [{ label: "Run System Check", href: "/tools/system-check" }],
+    },
+  },
+  {
+    id: "insights",
+    keywords: ["tips", "tip", "guide", "guides", "article", "articles", "blog", "insights", "phishing", "learn", "how to", "news"],
+    reply: {
+      text: "Our IT Insights section has practical guides, like fixing a slow computer, spotting phishing emails, moving to Google Workspace and getting your internet ready for VoIP.",
+      actions: [{ label: "Read IT Insights", href: "/insights" }],
+    },
+  },
+  {
     id: "careers",
     keywords: ["job", "jobs", "career", "careers", "hiring", "hire me", "vacancy", "vacancies", "work for you", "join", "apply", "position", "openings", "internship", "employment"],
     reply: {
       text: "Yes, we're hiring! We're looking for DevOps engineers, Java developers and web specialists. Send us a message with your CV and choose \"Careers\" on the contact form.",
-      actions: [{ label: "Apply now", href: "#contact" }, EMAIL_US],
+      actions: [{ label: "Apply now", href: "/#contact" }, EMAIL_US],
     },
   },
 ];
@@ -272,3 +299,6 @@ export function answer(input: string): Reply {
   }
   return best ? best.reply : FALLBACK;
 }
+
+/** Reply written for a topic, used by the guided (tap-to-answer) assistant. */
+export const replyFor = (id: string): Reply | undefined => (id === "remote_pricing" ? REMOTE_PRICING : intents.find((i) => i.id === id)?.reply);

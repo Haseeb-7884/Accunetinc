@@ -132,3 +132,41 @@ body {
     animation: none;
   }
 }
+
+/* Toasts and popups: short, light transitions */
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(6px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes backdrop-fade { from { opacity: 0; } to { opacity: 1; } }
+.toast-in { animation: toast-in 0.22s ease-out; }
+.dialog-in { animation: dialog-in 0.18s ease-out; }
+.backdrop-fade { animation: backdrop-fade 0.18s ease-out; }
+@media (prefers-reduced-motion: reduce) { .toast-in, .dialog-in, .backdrop-fade { animation: none; } }
+
+/* Tailwind v4 no longer gives buttons a pointer cursor. Everything clickable shows the hand cursor,
+   and disabled controls show "not allowed". */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  [role="menuitem"],
+  [role="option"],
+  [role="switch"],
+  summary,
+  select:not(:disabled),
+  label:has(> input[type="checkbox"]:not(:disabled)),
+  label:has(> input[type="radio"]:not(:disabled)),
+  label:has(> input[type="file"]),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  input[type="color"]:not(:disabled),
+  input[type="file"]:not(:disabled),
+  input[type="submit"]:not(:disabled),
+  input[type="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  button:disabled,
+  select:disabled,
+  input:disabled {
+    cursor: not-allowed;
+  }
+}
