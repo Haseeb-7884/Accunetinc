@@ -9,6 +9,7 @@ import { useToast } from "../../components/dashboard/useToast";
 import { deleteSubmission, updateSubmission } from "../../actions/admin";
 import { dateTime, money, timeAgo } from "../../lib/format";
 import I from "../../components/ui/I";
+import { STATUSES, STATUS_INFO, isStatus, type TimelineEntry } from "../../lib/tracking";
 
 export type Submission = {
   id: string;
@@ -26,12 +27,12 @@ export type Submission = {
   plan_id: string | null;
   amount: number | null;
   payment_status: string;
-  meta: Record<string, string | number>;
+  meta: Record<string, unknown>;
   admin_notes: string | null;
   created_at: string;
 };
 
-const STATUSES = ["new", "in_progress", "waiting", "resolved", "closed"];
+
 
 export default function InboxView({ rows, openId, status, q, type }: { rows: Submission[]; openId?: string; status: string; q: string; type: string }) {
   const router = useRouter();
@@ -56,11 +57,13 @@ export default function InboxView({ rows, openId, status, q, type }: { rows: Sub
     router.replace(`${path}${p.size ? `?${p}` : ""}`, { scroll: false });
   };
 
-  function patch(id: string, change: Partial<Submission>) {
+  function patch(id: string, change: Partial<Submission> & { customer_note?: string }) {
     const before = items;
-    setItems((list) => list.map((r) => (r.id === id ? { ...r, ...change } : r))); // instant UI
+    const { customer_note: _note, ...visible } = change;
+    void _note;
+    setItems((list) => list.map((r) => (r.id === id ? { ...r, ...visible } : r))); // instant UI
     startTransition(async () => {
-      const res = await updateSubmission(id, change as { status?: string; payment_status?: string; admin_notes?: string });
+      const res = await updateSubmission(id, change as { status?: string; payment_status?: string; admin_notes?: string; customer_note?: string });
       if (!res.ok) {
         setItems(before);
         show(res.error, true);
@@ -106,7 +109,7 @@ export default function InboxView({ rows, openId, status, q, type }: { rows: Sub
         </form>
         <select value={status} onChange={(e) => go({ status: e.target.value })} className="rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm" aria-label="Filter by status">
           <option value="">All statuses</option>
-          {STATUSES.map((s) => <option key={s} value={s}>{label(s)}</option>)}
+          {STATUSES.map((s) => <option key={s} value={s}>{STATUS_INFO[s].admin}</option>)}
         </select>
       </div>
 
@@ -129,6 +132,7 @@ export default function InboxView({ rows, openId, status, q, type }: { rows: Sub
                       <span>{r.name}</span>
                       <span className="font-mono">{r.ref}</span>
                       {r.type === "booking" && r.amount !== null && <span className="font-semibold text-ink">{money(r.amount)}</span>}
+                      {r.type === "booking" && <PayTag meta={r.meta} paid={r.payment_status === "paid"} />}
                     </span>
                   </span>
                   {r.type === "ticket" && r.priority && <Badge value={r.priority} className="max-sm:hidden" />}
@@ -161,22 +165,22 @@ export default function InboxView({ rows, openId, status, q, type }: { rows: Sub
             </div>
 
             <div className="space-y-6 px-6 py-5">
-              <div className="grid grid-cols-2 gap-3">
-                <label className="text-xs font-semibold text-slate-500">
-                  Status
-                  <select value={current.status} onChange={(e) => patch(current.id, { status: e.target.value })} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-ink">
-                    {STATUSES.map((s) => <option key={s} value={s}>{label(s)}</option>)}
-                  </select>
-                </label>
-                {current.type === "booking" && (
+              <StatusUpdate key={`${current.id}-${current.status}`} current={current} onSave={(status, note) => patch(current.id, { status, customer_note: note })} />
+
+              {current.type === "booking" && (
+                <div className="grid grid-cols-2 gap-3">
                   <label className="text-xs font-semibold text-slate-500">
                     Payment
                     <select value={current.payment_status} onChange={(e) => patch(current.id, { payment_status: e.target.value })} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-ink">
                       {["unpaid", "paid", "refunded"].map((s) => <option key={s} value={s}>{label(s)}</option>)}
                     </select>
                   </label>
-                )}
-              </div>
+                  <div className="text-xs font-semibold text-slate-500">
+                    Customer chose
+                    <p className="mt-1 flex h-[38px] items-center"><PayTag meta={current.meta} paid={current.payment_status === "paid"} fallback="Not chosen yet" /></p>
+                  </div>
+                </div>
+              )}
 
               <dl className="grid grid-cols-[110px_1fr] gap-x-3 gap-y-2 rounded-xl bg-slate-50 p-4 text-sm">
                 <dt className="text-slate-500">From</dt><dd className="font-medium">{current.name}</dd>
@@ -186,7 +190,7 @@ export default function InboxView({ rows, openId, status, q, type }: { rows: Sub
                 {current.category && (<><dt className="text-slate-500">Category</dt><dd>{current.category}</dd></>)}
                 {current.priority && (<><dt className="text-slate-500">Priority</dt><dd><Badge value={current.priority} /></dd></>)}
                 {current.type === "booking" && (<><dt className="text-slate-500">Order</dt><dd className="font-semibold">{current.subject} · {money(current.amount)}</dd></>)}
-                {current.meta?.preferred_time && (<><dt className="text-slate-500">Preferred time</dt><dd>{String(current.meta.preferred_time)} {current.meta.timezone ? `(${current.meta.timezone})` : ""}</dd></>)}
+                {!!current.meta?.preferred_time && (<><dt className="text-slate-500">Preferred time</dt><dd>{String(current.meta.preferred_time)} {current.meta.timezone ? `(customer in ${String(current.meta.timezone)})` : ""}</dd></>)}
               </dl>
 
               {current.message && (
@@ -196,7 +200,9 @@ export default function InboxView({ rows, openId, status, q, type }: { rows: Sub
                 </div>
               )}
 
-              {current.meta?.system && (
+              <History meta={current.meta} />
+
+              {!!current.meta?.system && (
                 <details className="rounded-xl border border-slate-200 p-4 text-sm">
                   <summary className="cursor-pointer font-semibold">System details</summary>
                   <pre className="mt-3 whitespace-pre-wrap font-mono text-xs text-slate-600">{String(current.meta.system)}</pre>
@@ -223,5 +229,81 @@ export default function InboxView({ rows, openId, status, q, type }: { rows: Sub
       )}
       {toast}
     </>
+  );
+}
+
+/** "Pay now · Priority" / "Pay later" tag for a booking. */
+function PayTag({ meta, paid, fallback }: { meta: Record<string, unknown>; paid: boolean; fallback?: string }) {
+  if (paid) return <span className="inline-flex items-center rounded-full bg-brand-100 px-2 py-0.5 text-[11px] font-bold text-brand-700 ring-1 ring-inset ring-brand-700/20">Paid · Priority</span>;
+  const c = meta?.pay_choice;
+  if (c === "now") return <span className="inline-flex items-center rounded-full bg-green-500/10 px-2 py-0.5 text-[11px] font-bold text-green-700 ring-1 ring-inset ring-green-500/20">Pay now · Priority</span>;
+  if (c === "later") return <span className="inline-flex items-center rounded-full bg-slate-500/10 px-2 py-0.5 text-[11px] font-bold text-slate-600 ring-1 ring-inset ring-slate-500/20">Pay later</span>;
+  return fallback ? <span className="text-sm font-normal text-slate-400">{fallback}</span> : null;
+}
+
+/** Status + a note for the customer, saved together and shown on their tracking page. */
+function StatusUpdate({ current, onSave }: { current: Submission; onSave: (status: string, note: string) => void }) {
+  const [status, setStatus] = useState(current.status);
+  const [note, setNote] = useState("");
+  const dirty = status !== current.status || note.trim().length > 0;
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!dirty) return;
+        onSave(status, note.trim());
+        setNote("");
+      }}
+      className="rounded-xl border border-brand-100 bg-brand-50/50 p-4"
+    >
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-brand-700">Update for the customer</h3>
+        <Badge value={current.status} />
+      </div>
+      <label className="mt-3 block text-xs font-semibold text-slate-500">
+        Status
+        <select value={status} onChange={(e) => setStatus(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-ink">
+          {STATUSES.map((s) => <option key={s} value={s}>{STATUS_INFO[s].admin}</option>)}
+        </select>
+      </label>
+      <label className="mt-3 block text-xs font-semibold text-slate-500">
+        Note for the customer <span className="font-normal text-slate-400">(optional, shown on their tracking page)</span>
+        <textarea
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          rows={2}
+          maxLength={2000}
+          placeholder={isStatus(status) ? STATUS_INFO[status].text : ""}
+          className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-ink outline-none focus:border-brand-600 focus:ring-4 focus:ring-brand-100"
+        />
+      </label>
+      <div className="mt-2 flex items-center justify-between gap-3">
+        <a href={`/track?ref=${encodeURIComponent(current.ref)}`} target="_blank" rel="noopener" className="text-xs font-semibold text-brand-700 hover:underline">Customer&apos;s tracking page ↗</a>
+        <button type="submit" disabled={!dirty} className="inline-flex items-center gap-1.5 rounded-md bg-brand-700 px-4 py-2 text-sm font-bold text-white hover:bg-brand-800 disabled:opacity-40"><I name="send" />Post update</button>
+      </div>
+    </form>
+  );
+}
+
+/** The request's history, newest first, as the customer sees it. */
+function History({ meta }: { meta: Record<string, unknown> }) {
+  const list = (Array.isArray(meta?.timeline) ? (meta.timeline as TimelineEntry[]) : []).filter((t) => isStatus(t.status)).slice().reverse();
+  if (!list.length) return null;
+  return (
+    <div>
+      <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">History</h3>
+      <ol className="mt-3 space-y-3 border-l-2 border-slate-100 pl-4">
+        {list.map((t, i) => (
+          <li key={i} className="relative text-sm">
+            <span className="absolute top-1.5 -left-[21px] h-2.5 w-2.5 rounded-full bg-brand-600 ring-4 ring-white" aria-hidden />
+            <p className="flex flex-wrap items-center gap-2">
+              <span className="font-semibold">{STATUS_INFO[t.status].admin}</span>
+              <span className="text-xs text-slate-400">{dateTime(t.at)} · {t.by === "team" ? "Team" : t.by === "customer" ? "Customer" : "Website"}</span>
+            </p>
+            {t.note && <p className="mt-0.5 whitespace-pre-wrap text-slate-600">{t.note}</p>}
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }

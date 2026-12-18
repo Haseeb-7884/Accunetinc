@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AcceptsPayPal } from "./paypal/PayPalLogo";
 import Logo from "./Logo";
 import { ADDRESS, EMAIL } from "../lib/site";
 
@@ -6,10 +7,9 @@ const columns = [
   {
     title: "Services",
     links: [
-      { href: "/#services", label: "Website Development" },
-      { href: "/#services", label: "Google Workspace" },
-      { href: "/#services", label: "Cloud Computing" },
-      { href: "/#services", label: "VoIP Telephony" },
+      { href: "/services/website-development", label: "Website Development" },
+      { href: "/services/google-workspace-microsoft-365", label: "Google Workspace & Microsoft 365" },
+      { href: "/services/cloud-computing", label: "Cloud Computing" },
       { href: "/#remote-support", label: "Remote IT Support" },
     ],
   },
@@ -18,10 +18,14 @@ const columns = [
     links: [
       { href: "/help-desk", label: "Help Desk" },
       { href: "/#remote-support", label: "Remote Support" },
+      { href: "/tools/website-check", label: "Website Checker" },
+      { href: "/tools/email-check", label: "Email Setup Checker" },
+      { href: "/tools/cloud-check", label: "Cloud Hosting Checker" },
       { href: "/tools/system-check", label: "System Check" },
       { href: "/insights", label: "IT Insights" },
       { href: "/deals", label: "IT Deals" },
       { href: "/faq", label: "FAQs" },
+      { href: "/track", label: "Track my request" },
     ],
   },
 ];
@@ -33,7 +37,7 @@ export default function Footer() {
         <div className="sm:col-span-2">
           <Link href="/" aria-label="Accunet Inc. home"><Logo /></Link>
           <p className="mt-4 max-w-sm text-sm leading-relaxed">
-            Internet consulting since 2001: web development, Google Workspace, cloud computing, VoIP and remote IT support for
+            Internet consulting since 2004: web development, Google Workspace & Microsoft 365, cloud computing and remote IT support for
             businesses that want technology built around their goals.
           </p>
         </div>
@@ -60,7 +64,10 @@ export default function Footer() {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <p className="mx-auto max-w-7xl px-5 py-6 text-center text-xs sm:px-6 lg:px-8">© 2004–2018 Accunet Inc. All rights reserved.</p>
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-5 py-6 text-xs sm:flex-row sm:px-6 lg:px-8">
+          <p>© 2004 Accunet Inc. All rights reserved.</p>
+          <AcceptsPayPal light text="Services can be paid by PayPal or any major card" />
+        </div>
       </div>
     </footer>
   );

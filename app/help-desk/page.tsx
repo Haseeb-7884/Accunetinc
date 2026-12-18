@@ -6,7 +6,7 @@ import { EMAIL } from "../lib/site";
 
 export const metadata: Metadata = {
   title: "Help Desk – Open a Support Ticket",
-  description: "Open an IT support ticket with Accunet Inc. Report computer, email, network, website, cloud or VoIP problems and get a reference number.",
+  description: "Open an IT support ticket with Accunet Inc. Report computer, email, network, website, cloud or Microsoft 365 problems and get a reference number.",
   alternates: { canonical: "/help-desk" },
 };
 

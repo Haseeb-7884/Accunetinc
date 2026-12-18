@@ -5,7 +5,7 @@ import { ARTICLES } from "../lib/insights";
 
 export const metadata: Metadata = {
   title: "IT Insights – Tips & Guides",
-  description: "Practical IT tips and guides from Accunet Inc.: troubleshooting, cyber security, Google Workspace migration and VoIP readiness.",
+  description: "Practical IT tips and guides from Accunet Inc.: troubleshooting, cyber security, Google Workspace migration and choosing between Google Workspace and Microsoft 365.",
   alternates: { canonical: "/insights" },
 };
 

@@ -10,7 +10,7 @@ export type Article = {
   slug: string;
   title: string;
   excerpt: string;
-  category: "Troubleshooting" | "Security" | "Google Workspace" | "VoIP" | "Cloud";
+  category: "Troubleshooting" | "Security" | "Google Workspace" | "Microsoft 365" | "Cloud";
   date: string; // ISO date
   readMins: number;
   body: Block[];
@@ -103,33 +103,46 @@ export const ARTICLES: Article[] = [
     ],
   },
   {
-    slug: "is-your-internet-ready-for-voip",
-    title: "Is your internet ready for VoIP?",
-    excerpt: "VoIP can cut your phone bill by half, but call quality depends on your connection. Here is what to check.",
-    category: "VoIP",
+    slug: "google-workspace-or-microsoft-365",
+    title: "Google Workspace or Microsoft 365: which fits your business?",
+    excerpt: "Both give you professional email, files and meetings. The right choice depends on how your team already works.",
+    category: "Microsoft 365",
     date: "2026-11-18",
-    readMins: 3,
+    readMins: 4,
     body: [
-      { type: "p", text: "VoIP sends calls over your internet connection instead of traditional phone lines. Most modern business connections handle it easily, but a few checks prevent choppy or dropped calls." },
-      { type: "h2", text: "What a call needs" },
+      { type: "p", text: "Google Workspace and Microsoft 365 both give a business professional email on its own domain, shared calendars, cloud file storage, video meetings and strong security. Neither is simply better. The best choice is the one that fits how your team works today." },
+      { type: "h2", text: "Google Workspace tends to suit teams that" },
       {
         type: "list",
         items: [
-          "Bandwidth: about 100 kbps up and down per simultaneous call. Ten calls at once need roughly 1 Mbps each way.",
-          "Low latency: under 150 ms keeps conversations natural.",
-          "Low jitter and packet loss: these cause robotic or broken audio.",
+          "Work mostly in the web browser, on any computer.",
+          "Edit documents together in real time, often at the same moment.",
+          "Want a simple admin console and fewer settings to manage.",
+          "Already use Gmail or Google Drive personally.",
         ],
       },
-      { type: "h2", text: "Quick ways to improve quality" },
+      { type: "h2", text: "Microsoft 365 tends to suit teams that" },
       {
         type: "list",
         items: [
-          "Use a wired connection for desk phones where possible.",
-          "Enable Quality of Service (QoS) on your router to prioritise voice traffic.",
-          "Avoid large uploads or backups during business hours.",
+          "Rely on desktop Word, Excel and Outlook, including complex spreadsheets and macros.",
+          "Use Windows computers that they want to manage centrally.",
+          "Exchange many Office files with clients and suppliers.",
+          "Already chat and meet in Microsoft Teams.",
         ],
       },
-      { type: "tip", text: "Try our free System Check tool to see your connection type and response time, then talk to us about a VoIP setup that fits your office." },
+      { type: "h2", text: "Questions to ask before you choose" },
+      {
+        type: "list",
+        items: [
+          "Which apps does your team open first thing every morning?",
+          "Do any of your business tools only work with one of the two?",
+          "How much email and how many files would need to move?",
+          "Who will manage users, passwords and devices day to day?",
+        ],
+      },
+      { type: "p", text: "Switching later is possible, but it takes planning, so it is worth choosing carefully. Licences are billed per user, per month by Google or Microsoft, and both offer several plan levels." },
+      { type: "tip", text: "Not sure which one fits? Our Google Workspace & Microsoft 365 page has a short onboarding form and an assistant that answers common questions, and we'll recommend the right platform for your team." },
     ],
   },
 ];

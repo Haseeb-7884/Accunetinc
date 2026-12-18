@@ -3,6 +3,8 @@
 import { createAdminClient, isAdminClientConfigured } from "../lib/supabase/admin";
 import { getPlan } from "../components/remoteSupportConfig";
 import { isRateLimited } from "../lib/rateLimit";
+import { getServices } from "../lib/services";
+import { guideFor } from "../lib/serviceGuides";
 
 export type FormResult =
   | { ok: true; ref: string }
@@ -32,7 +34,9 @@ async function save(row: Record<string, unknown>, prefix: string): Promise<FormR
   if (!isAdminClientConfigured()) return { ok: false, offline: true };
   if (await isRateLimited("form", 6, 10 * 60_000)) return { ok: false, error: "You've sent several requests in a short time. Please wait a few minutes and try again." };
   const ref = makeRef(prefix);
-  const { error } = await createAdminClient().from("submissions").insert({ ...row, ref });
+  // Every request starts its history with "Received", shown on the tracking page.
+  const meta = { ...((row.meta as Record<string, unknown>) ?? {}), timeline: [{ status: "new", at: new Date().toISOString(), by: "system" }] };
+  const { error } = await createAdminClient().from("submissions").insert({ ...row, meta, ref });
   if (error) {
     console.error("submission insert failed", error.message);
     return { ok: false, error: "We couldn't save your request just now. Please try again, or email us." };
@@ -57,6 +61,60 @@ export async function submitContact(f: FormData): Promise<FormResult> {
       message: text(f, "message", 5000),
     },
     "MSG",
+  );
+}
+
+/**
+ * Service onboarding (the form on each service page). Only fields the service's guide
+ * defines are stored, and select/chip answers must be one of the listed options.
+ */
+export async function submitOnboarding(f: FormData): Promise<FormResult> {
+  if (text(f, "website_hp")) return { ok: true, ref: "OK" };
+  const service = (await getServices()).find((s) => s.slug === text(f, "service", 120));
+  if (!service) return { ok: false, error: "This service is no longer available. Please use the contact form." };
+  const guide = guideFor(service.slug, service.title);
+
+  const fields = checkContact(f);
+  const answers: Record<string, string> = {};
+  for (const field of guide.fields) {
+    if (field.type === "chips") {
+      const picked = f.getAll(field.name).map(String).filter((v) => field.options.includes(v));
+      if (picked.length) answers[field.label] = picked.join(", ");
+    } else if (field.type === "select") {
+      const v = text(f, field.name, 120);
+      if (v && field.options.includes(v)) answers[field.label] = v;
+      else if (field.required) fields[field.name] = "Please choose an option.";
+    } else {
+      const v = text(f, field.name, 300);
+      if (v) answers[field.label] = v;
+      else if (field.required) fields[field.name] = "Please fill this in.";
+    }
+  }
+  if (Object.keys(fields).length) return { ok: false, error: "Please check the highlighted fields.", fields };
+
+  const details = text(f, "details", 4000);
+  const diagnosis = text(f, "diagnosis", 4000);
+  const message = [
+    ...Object.entries(answers).map(([k, v]) => `${k}: ${v}`),
+    details && `\nDetails:\n${details}`,
+    diagnosis && `\nIssue check (from the service assistant):\n${diagnosis}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  return save(
+    {
+      type: "contact",
+      name: text(f, "name", 120),
+      email: text(f, "email", 200),
+      company: text(f, "company", 120) || null,
+      phone: text(f, "phone", 40) || null,
+      category: service.title,
+      subject: `Onboarding: ${service.title}`,
+      message: message || "(no details)",
+      meta: { onboarding: { service: service.slug, answers, ...(diagnosis ? { diagnosis } : {}) } },
+    },
+    "ONB",
   );
 }
 
@@ -93,21 +151,30 @@ export async function submitBooking(f: FormData): Promise<FormResult> {
   const plan = getPlan(text(f, "plan"));
   if (!plan) fields.plan = "Please choose a plan.";
   if (text(f, "issue", 3000).length < 5) fields.issue = "Please tell us briefly what needs fixing.";
+  const date = text(f, "preferred_date", 10);
+  const hour = Number(text(f, "preferred_hour", 2));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !text(f, "preferred_hour") || !(hour >= 0 && hour <= 23)) fields.preferred_time = "Please pick a date and time.";
   if (Object.keys(fields).length || !plan) return { ok: false, error: "Please check the highlighted fields.", fields };
 
-  const qty = Math.min(Math.max(Number(text(f, "quantity")) || 1, 1), 10);
+  // A service is booked once, so there is no quantity.
   return save(
     {
       type: "booking",
       name: text(f, "name", 120),
       email: text(f, "email", 200),
       phone: text(f, "phone", 40) || null,
-      subject: `${plan.name}${qty > 1 ? ` × ${qty}` : ""}`,
+      subject: plan.name,
       category: "Remote support",
       plan_id: plan.id,
-      amount: plan.amount * qty,
+      amount: plan.amount,
       message: text(f, "issue", 3000),
-      meta: { quantity: qty, preferred_time: text(f, "preferred_time", 120), timezone: text(f, "timezone", 60) },
+      meta: {
+        preferred_time: text(f, "preferred_time", 120),
+        preferred_date: date,
+        preferred_hour: hour,
+        timezone: text(f, "timezone", 60),
+        payment: "PayPal (pending)",
+      },
     },
     "BKG",
   );

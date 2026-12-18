@@ -4,6 +4,7 @@ import { SITE } from "./lib/site";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import ChatLauncher from "./components/chatbot/ChatLauncher";
+import Reveal from "./components/Reveal";
 import SiteChrome from "./components/SiteChrome";
 import Toaster from "./components/ui/toast";
 import "./globals.css";
@@ -20,15 +21,15 @@ export const metadata: Metadata = {
   description: SITE.description,
   applicationName: SITE.name,
   keywords: [
-    "web development Fremont",
+    "web development San Ramon",
     "website design",
     "Google Workspace setup",
     "G Suite migration",
     "cloud computing AWS Azure Google Cloud",
-    "VoIP business phone",
+    "Microsoft 365 setup",
     "remote IT support",
     "computer repair remote",
-    "IT consulting Fremont CA",
+    "IT consulting San Ramon CA",
   ],
   alternates: { canonical: "/" },
   openGraph: {
@@ -66,6 +67,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <ChatLauncher />
         </SiteChrome>
         <Toaster />
+        <Reveal />
       </body>
     </html>
   );

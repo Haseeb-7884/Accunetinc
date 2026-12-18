@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { AcceptsPayPal } from "./paypal/PayPalLogo";
 import { PLANS, SUPPORT_APP } from "./remoteSupportConfig";
 
 const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
@@ -140,12 +141,13 @@ export default function RemoteSupport() {
                   >
                     {p.cta}
                   </a>
+                  <AcceptsPayPal light={p.featured} text={p.id === "care" ? "Monthly via PayPal or card" : "PayPal or any card"} className="mt-3 justify-center" />
                 </article>
               </div>
             ))}
           </div>
           <p className="mt-6 text-center text-xs text-slate-500">
-            Prices in USD. Hardware repairs aren&apos;t covered by remote support. Payments are processed securely by our payment provider.
+            Prices in USD. Hardware repairs aren&apos;t covered by remote support. Pay securely with PayPal, or with any debit or credit card through PayPal checkout.
           </p>
         </div>
 

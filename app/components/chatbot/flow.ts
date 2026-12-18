@@ -38,16 +38,15 @@ export const NODES: Record<string, Node> = {
   // Services
   services: from("services", [
     { label: "Websites", to: "web" },
-    { label: "Google Workspace", to: "workspace" },
+    { label: "Google Workspace & Microsoft 365", to: "workspace" },
     { label: "Cloud computing", to: "cloud" },
-    { label: "VoIP phones", to: "voip" },
     { label: "Remote IT support", to: "remote" },
     { label: "How you work", to: "process" },
   ]),
-  web: from("web", [COST, { label: "How you work", to: "process" }, PROJECT]),
+  web: from("web", [{ label: "Check my website", to: "webcheck" }, COST, PROJECT]),
+  webcheck: from("website-check", [{ label: "Websites", to: "web" }, PROJECT]),
   workspace: from("workspace", [COST, { label: "Migration checklist", to: "insights" }, PROJECT]),
   cloud: from("cloud", [COST, { label: "Your skills", to: "skills" }, PROJECT]),
-  voip: from("voip", [COST, { label: "Is my internet ready?", to: "systemcheck" }, PROJECT]),
   process: from("process", [{ label: "Success rate", to: "success" }, COST, PROJECT]),
 
   // Remote support
@@ -61,7 +60,7 @@ export const NODES: Record<string, Node> = {
   remote_pricing: from("remote_pricing", [{ label: "Is it safe?", to: "remote_safety" }, { label: "Book a session", to: "book" }]),
   remote_extra: from("remote_extra", [{ label: "Book a session", to: "book" }, { label: "See all prices", to: "remote_pricing" }]),
   book: {
-    text: `Great! Pick a plan on the booking page: ${PLANS.map((p) => `${p.name} (${p.price} ${p.unit})`).join(", ")}. No payment now; we confirm a time with you first.`,
+    text: `Great! Pick a plan on the booking page: ${PLANS.map((p) => `${p.name} (${p.price} ${p.unit})`).join(", ")}. Choose a date and time there, then pay by PayPal or any card, right away or after we confirm.`,
     actions: [BOOK],
     options: [{ label: "Is it safe?", to: "remote_safety" }, { label: "Open a ticket instead", to: "helpdesk" }],
   },
@@ -73,6 +72,7 @@ export const NODES: Record<string, Node> = {
       { label: "Open a support ticket", to: "helpdesk" },
       { label: "Fix it remotely now", to: "remote" },
       { label: "Check my system", to: "systemcheck" },
+      { label: "Check my website", to: "webcheck" },
       { label: "Try a quick fix myself", to: "insights" },
     ],
   },

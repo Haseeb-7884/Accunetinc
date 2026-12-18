@@ -38,7 +38,7 @@ create table if not exists public.submissions (
   id uuid primary key default gen_random_uuid(),
   ref text unique not null,
   type text not null check (type in ('contact', 'ticket', 'booking')),
-  status text not null default 'new' check (status in ('new', 'in_progress', 'waiting', 'resolved', 'closed')),
+  status text not null default 'new' check (status in ('new', 'approved', 'in_progress', 'waiting', 'resolved', 'closed', 'cancelled')),
   name text not null,
   email text not null,
   company text,
@@ -286,10 +286,9 @@ drop policy if exists "admin manages services" on public.services;
 create policy "admin manages services" on public.services for all using (public.is_admin()) with check (public.is_admin());
 
 insert into public.services (slug, title, summary, points, icon, sort) values
-  ('website-development', 'Website Development', 'Brand-new builds and redesigns that look professional, load quickly and offer the latest functionality to your users.', array['Custom design & UX', 'PHP, WordPress & Java', 'Search engine optimization'], 'web', 10),
-  ('google-workspace', 'Google Workspace', 'Gmail, Docs, Drive and Calendar for business (formerly G Suite), with migration and support services included.', array['Professional email', 'Data migration', 'Admin & user support'], 'mail', 20),
-  ('cloud-computing', 'Cloud Computing', 'Custom solutions and ongoing support for your environments on AWS, Google Cloud and Microsoft Azure.', array['AWS · Google Cloud · Azure', 'Cloud migration', 'DevOps & monitoring'], 'cloud', 30),
-  ('voip-telephony', 'VoIP Telephony', 'Modern business phone systems that work from any desk or device, and reduce your phone bill by 50% or more.', array['Save 50% or more', 'Smart call routing', 'Desk, mobile & remote'], 'phone', 40)
+  ('website-development', 'Website Development', 'Brand-new builds and redesigns that look professional, load quickly and offer the latest functionality to your users.', array['Custom design & UX', 'React, Next.js & TypeScript', 'PHP & Node.js (MERN)', 'Mobile-first & SEO'], 'web', 10),
+  ('google-workspace-microsoft-365', 'Google Workspace & Microsoft 365', 'Business email, files and calendars on Google Workspace or Microsoft 365, with setup, migration and ongoing support included.', array['Google Workspace or Microsoft 365', 'Email & data migration', 'Admin & user support'], 'mail', 20),
+  ('cloud-computing', 'Cloud Computing', 'Custom solutions and ongoing support for your environments on AWS, Google Cloud and Microsoft Azure.', array['AWS · Google Cloud · Azure', 'Cloud migration', 'DevOps & monitoring'], 'cloud', 30)
 on conflict (slug) do nothing;
 
 -- ───────────────────────── API access ─────────────────────────

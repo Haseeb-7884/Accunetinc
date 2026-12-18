@@ -68,19 +68,8 @@ body {
   animation-delay: var(--d, 0ms);
 }
 
-/* Scroll reveal, pure CSS (scroll-driven animations). No JavaScript, so it can never
-   leave a section stuck invisible: browsers without support simply show everything. */
-@keyframes reveal-up {
-  from {
-    opacity: 0;
-    transform: translateY(28px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
+/* Reveal on scroll: plays once on a timer (see Reveal.tsx), so content never lags
+   behind the scroll. Only active when that script has added .reveal-on. */
 @keyframes grow-bar {
   from {
     transform: scaleX(0);
@@ -90,20 +79,35 @@ body {
   }
 }
 
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    [data-reveal] {
-      animation: reveal-up linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 60%;
-    }
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
 
-    [data-reveal] .grow-bar {
-      transform-origin: left;
-      animation: grow-bar linear both;
-      animation-timeline: view();
-      animation-range: entry 20% cover 35%;
-    }
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-on [data-reveal]:not(.is-in) {
+    opacity: 0;
+  }
+  /* "backwards" so nothing is held after it ends: hover effects keep working. */
+  .reveal-on [data-reveal].is-in {
+    animation: reveal-up 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms) backwards;
+  }
+  .reveal-on [data-reveal]:not(.is-in) .grow-bar {
+    transform: scaleX(0);
+  }
+  .reveal-on [data-reveal].is-in .grow-bar {
+    transform-origin: left;
+    animation: grow-bar 0.9s 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+  .reveal-on [data-reveal].no-anim,
+  .reveal-on [data-reveal].no-anim .grow-bar {
+    animation: none;
   }
 }
 

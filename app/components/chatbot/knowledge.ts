@@ -16,12 +16,12 @@ type Intent = {
   id: string;
   /** Single words or short phrases. Phrases count double. */
   keywords: string[];
-  /** Multiplier for intents that should win when mixed with a topic, e.g. "price of VoIP". */
+  /** Multiplier for intents that should win when mixed with a topic, e.g. "price of a website". */
   weight?: number;
   reply: Reply;
 };
 
-import { ADDRESS, EMAIL } from "../../lib/site";
+import { ADDRESS, EMAIL, SITE } from "../../lib/site";
 
 const CONTACT: Action = { label: "Contact form", href: "/#contact" };
 const EMAIL_US: Action = { label: "Email us", href: `mailto:${EMAIL}` };
@@ -42,7 +42,7 @@ export const WELCOME: Reply = {
 };
 
 export const FALLBACK: Reply = {
-  text: `I'm not sure I understood that. I can help with our services, pricing, remote support, support tickets, our free System Check tool, IT tips, careers and contact details. For anything else, our team is happy to help at ${EMAIL}.`,
+  text: `I'm not sure I understood that. I can help with our services, pricing, remote support, support tickets, our free Website, Email and Cloud Hosting checkers, System Check, IT tips, careers and contact details. For anything else, our team is happy to help at ${EMAIL}.`,
   actions: [CONTACT, EMAIL_US],
   suggestions: ["What services do you offer?", "How do you work?", "How can I contact you?"],
 };
@@ -68,9 +68,9 @@ const intents: Intent[] = [
     id: "services",
     keywords: ["services", "service", "offer", "provide", "what do you do", "what you do", "help with", "solutions", "capabilities"],
     reply: {
-      text: "We offer five main services:\n• Website development\n• Google Workspace (formerly G Suite)\n• Cloud computing on AWS, Google Cloud and Azure\n• VoIP business telephony\n• Remote IT support for computer and software problems\n\nEvery solution is custom-built around your goals. Which one would you like to hear more about?",
+      text: "We offer four main services:\n• Website development\n• Google Workspace & Microsoft 365\n• Cloud computing on AWS, Google Cloud and Azure\n• Remote IT support for computer and software problems\n\nEvery solution is custom-built around your goals. Which one would you like to hear more about?",
       actions: [{ label: "See services", href: "/#services" }],
-      suggestions: ["Website development", "Google Workspace", "Cloud computing", "VoIP", "Remote IT support"],
+      suggestions: ["Website development", "Google Workspace & Microsoft 365", "Cloud computing", "Remote IT support"],
     },
   },
   {
@@ -78,35 +78,26 @@ const intents: Intent[] = [
     keywords: ["website", "web", "site", "design", "redesign", "development", "develop", "wordpress", "php", "ecommerce", "e-commerce", "online store", "seo", "search engine", "landing page", "web app", "application"],
     reply: {
       text: "We build brand-new websites and redesign existing ones. Our sites look professional, load quickly and offer the latest functionality. We work in PHP, WordPress, Java and modern JavaScript, and search engine optimization is built in.",
-      actions: [CONTACT],
+      actions: [{ label: "Get started", href: "/services/website-development" }],
       suggestions: ["How much does a website cost?", "How do you work?"],
     },
   },
   {
     id: "workspace",
-    keywords: ["google workspace", "g suite", "gsuite", "gmail", "google docs", "drive", "calendar", "business email", "professional email", "email hosting", "email migration", "migrate email", "move my email", "google apps"],
+    keywords: ["google workspace", "g suite", "gsuite", "gmail", "google docs", "drive", "calendar", "business email", "professional email", "email hosting", "email migration", "migrate email", "move my email", "google apps", "microsoft 365", "office 365", "m365", "o365", "outlook", "exchange", "teams", "onedrive", "sharepoint", "word", "excel"],
     reply: {
-      text: "We set up Google Workspace (formerly G Suite) for businesses: Gmail on your own domain, Docs, Drive and Calendar. We handle migration from your current email provider and provide ongoing admin and user support.",
-      actions: [CONTACT],
+      text: "We set up Google Workspace or Microsoft 365 for businesses: professional email on your own domain, shared files and calendars, and Meet or Teams. We handle migration from your current email provider and provide ongoing admin and user support. Not sure which one fits? We'll help you choose.",
+      actions: [{ label: "Get started", href: "/services/google-workspace-microsoft-365" }],
       suggestions: ["Cloud computing", "How can I contact you?"],
     },
   },
   {
     id: "cloud",
-    keywords: ["cloud", "aws", "amazon", "azure", "microsoft", "google cloud", "gcp", "gc", "devops", "server", "hosting", "migration", "kubernetes", "docker", "infrastructure"],
+    keywords: ["cloud", "aws", "amazon", "azure", "google cloud", "gcp", "gc", "devops", "server", "hosting", "migration", "kubernetes", "docker", "infrastructure"],
     reply: {
       text: "We provide custom cloud solutions and ongoing support for your environments on AWS, Google Cloud and Microsoft Azure. That includes cloud migration, DevOps and monitoring. DevOps engineering is one of our strongest skills.",
-      actions: [CONTACT],
+      actions: [{ label: "Get started", href: "/services/cloud-computing" }],
       suggestions: ["What are your skills?", "How do you work?"],
-    },
-  },
-  {
-    id: "voip",
-    keywords: ["voip", "phone", "telephony", "phone system", "calls", "call routing", "phone bill", "pbx", "telephone"],
-    reply: {
-      text: "Our VoIP telephony gives you a modern business phone system that works from any desk, mobile or remote location. Most businesses reduce their phone bill by 50% or more.",
-      actions: [CONTACT],
-      suggestions: ["How much does it cost?", "How can I contact you?"],
     },
   },
   {
@@ -130,7 +121,7 @@ const intents: Intent[] = [
     id: "about",
     keywords: ["about", "who are you", "company", "accunet", "history", "founded", "since", "background", "team", "experience", "how old", "established"],
     reply: {
-      text: "Accunet Inc. is an internet consulting company founded in 2001, with full-time staff in our US office in Fremont, California. We provide web design, application development, SEO and IT services, and we take on projects from clients committed to building high-end solutions.",
+      text: "Accunet Inc. is an internet consulting company founded in 2004, with full-time staff in our US office in San Ramon, California. We provide web design, application development, SEO and IT services, and we take on projects from clients committed to building high-end solutions.",
       actions: [{ label: "About us", href: "/#about" }],
       suggestions: ["What are your skills?", "What is your success rate?"],
     },
@@ -153,11 +144,11 @@ const intents: Intent[] = [
   },
   {
     id: "location",
-    keywords: ["where", "location", "located", "address", "office", "fremont", "california", "visit", "map", "directions"],
+    keywords: ["where", "location", "located", "address", "office", "san ramon", "ramon", "crow canyon", "california", "visit", "map", "directions"],
     reply: {
       text: `Our office is at ${ADDRESS}.`,
       actions: [
-        { label: "Open in Maps", href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ADDRESS)}` },
+        { label: "Open in Maps", href: SITE.mapsUrl },
         { label: "See map", href: "/#contact" },
       ],
     },
@@ -208,6 +199,33 @@ const intents: Intent[] = [
     },
   },
   {
+    id: "website-check",
+    weight: 1.4,
+    keywords: ["website check", "check my website", "check my site", "analyze my website", "analyse my website", "website audit", "site audit", "seo check", "seo audit", "website problems", "website issues", "website score", "website checker", "is my website secure", "website speed"],
+    reply: {
+      text: "Our free Website Checker reviews your site's security, Google (SEO), speed and mobile basics in about 10 seconds. Each problem comes with a plain-English fix, and the assistant beside it can explain anything. If you'd like us to fix it, send the report to our team in one tap.",
+      actions: [{ label: "Check my website", href: "/tools/website-check" }],
+    },
+  },
+  {
+    id: "email-check",
+    weight: 1.4,
+    keywords: ["email check", "check my email", "email setup", "spf", "dkim", "dmarc", "mx record", "mx records", "email going to spam", "emails go to spam", "email spoofing", "email deliverability", "email checker"],
+    reply: {
+      text: "Our free Email Setup Checker finds who hosts your business email and checks your MX, SPF, DKIM and DMARC records, the settings that keep your email out of spam and stop others sending as you. Each problem comes with a plain-English fix.",
+      actions: [{ label: "Check my email setup", href: "/tools/email-check" }],
+    },
+  },
+  {
+    id: "cloud-check",
+    weight: 1.4,
+    keywords: ["cloud check", "hosting check", "check my hosting", "where is my site hosted", "who hosts my website", "ssl expiry", "certificate expiry", "ssl check", "cdn check", "hosting checker", "cloud checker"],
+    reply: {
+      text: "Our free Cloud Hosting Checker finds where your site is hosted (AWS, Google Cloud, Azure and more) and checks its SSL certificate, HTTPS, HTTP/2, CDN, response time and DNS in about 10 seconds.",
+      actions: [{ label: "Check my hosting", href: "/tools/cloud-check" }],
+    },
+  },
+  {
     id: "systemcheck",
     weight: 1.3,
     keywords: ["system check", "check my system", "check my computer", "check my pc", "system", "device info", "my specs", "browser version", "system info", "system details", "diagnostic", "diagnose", "specs", "internet speed", "speed test", "my connection", "latency", "ping", "what browser", "which browser"],
@@ -220,7 +238,7 @@ const intents: Intent[] = [
     id: "insights",
     keywords: ["tips", "tip", "guide", "guides", "article", "articles", "blog", "insights", "phishing", "learn", "how to", "news"],
     reply: {
-      text: "Our IT Insights section has practical guides, like fixing a slow computer, spotting phishing emails, moving to Google Workspace and getting your internet ready for VoIP.",
+      text: "Our IT Insights section has practical guides, like fixing a slow computer, spotting phishing emails, moving to Google Workspace and choosing between Google Workspace and Microsoft 365.",
       actions: [{ label: "Read IT Insights", href: "/insights" }],
     },
   },

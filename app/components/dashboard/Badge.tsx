@@ -5,6 +5,7 @@ const tones: Record<string, string> = {
   waiting: "bg-purple-500/10 text-purple-600 ring-purple-500/20",
   resolved: "bg-green-500/10 text-green-700 ring-green-500/20",
   closed: "bg-slate-500/10 text-slate-600 ring-slate-500/20",
+  cancelled: "bg-red-500/10 text-red-600 ring-red-500/20",
   // vendors / products / sales
   pending: "bg-gold-500/15 text-gold-600 ring-gold-500/30",
   approved: "bg-green-500/10 text-green-700 ring-green-500/20",

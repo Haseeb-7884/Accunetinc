@@ -65,7 +65,7 @@ export default function SystemCheck() {
             {latency && <span className={`mb-2 rounded-full px-2.5 py-1 text-xs font-bold ${toneClass[latency.tone]}`}>{latency.label}</span>}
           </div>
           <p className="mt-3 text-sm text-white/70">
-            Lower is better. Under 100 ms feels instant; above 250 ms you may notice lag in video calls and VoIP.
+            Lower is better. Under 100 ms feels instant; above 250 ms you may notice lag in video calls and online meetings.
           </p>
         </div>
         <div className="flex flex-col gap-3 rounded-2xl bg-white p-6 ring-1 ring-slate-200">

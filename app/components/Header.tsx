@@ -18,6 +18,9 @@ const links = [
 // Extra links only in the phone menu.
 const mobileExtra = [
   { href: "/help-desk", label: "Help desk" },
+  { href: "/tools/website-check", label: "Website checker" },
+  { href: "/tools/email-check", label: "Email setup checker" },
+  { href: "/tools/cloud-check", label: "Cloud hosting checker" },
   { href: "/tools/system-check", label: "System check" },
   { href: "/#about", label: "About" },
   { href: "/partners", label: "Become a vendor" },
@@ -69,6 +72,7 @@ export default function Header() {
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
     document.documentElement.style.overflow = open ? "hidden" : "";
+    document.documentElement.classList.toggle("menu-open", open); // hides the chat bubble over the menu buttons
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     const mq = window.matchMedia("(min-width: 1024px)");
     const onMq = () => mq.matches && setOpen(false);
@@ -77,6 +81,7 @@ export default function Header() {
     return () => {
       document.body.style.overflow = "";
       document.documentElement.style.overflow = "";
+      document.documentElement.classList.remove("menu-open");
       window.removeEventListener("keydown", onKey);
       mq.removeEventListener("change", onMq);
     };
@@ -109,12 +114,27 @@ export default function Header() {
           ))}
         </ul>
 
-        <Link
-          href="/help-desk"
-          className="hidden rounded-md bg-gold-500 px-5 py-2.5 text-[13px] font-bold uppercase tracking-wider text-brand-900 transition hover:bg-gold-400 lg:inline-block"
-        >
-          Get support
-        </Link>
+        <div className="hidden items-center gap-2 lg:flex">
+          <Link
+            href="/track"
+            title="Track my request"
+            aria-label="Track my request"
+            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-2.5 text-[13px] font-bold uppercase tracking-wider ring-1 transition ${
+              pathname.startsWith("/track") ? "text-gold-500 ring-gold-500/60" : "text-white ring-white/30 hover:bg-white/10 hover:ring-white/60"
+            }`}
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4" />
+            </svg>
+            <span className="hidden xl:inline">Track request</span>
+          </Link>
+          <Link
+            href="/help-desk"
+            className="rounded-md bg-gold-500 px-5 py-2.5 text-[13px] font-bold uppercase tracking-wider text-brand-900 transition hover:bg-gold-400"
+          >
+            Get support
+          </Link>
+        </div>
 
         <button
           type="button"
@@ -140,7 +160,7 @@ export default function Header() {
           open ? "block" : "hidden"
         }`}
       >
-        <div className="mx-auto flex min-h-full max-w-xl flex-col px-5 pt-3 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] sm:px-6">
+        <div className="mx-auto flex min-h-full max-w-xl flex-col px-5 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] sm:px-6">
           <ul className="flex flex-col">
             {links.map((l) => (
               <li key={l.href} className="border-b border-white/10">
@@ -148,7 +168,7 @@ export default function Header() {
                   href={l.href}
                   tabIndex={open ? 0 : -1}
                   onClick={() => setOpen(false)}
-                  className={`flex items-center justify-between py-3 text-base font-semibold [@media(min-height:700px)]:py-3.5 [@media(min-height:700px)]:text-lg ${
+                  className={`flex items-center justify-between py-2 text-[15px] font-semibold [@media(min-height:740px)]:py-2.5 [@media(min-height:800px)]:py-3 [@media(min-height:800px)]:text-lg ${
                     isActive(l.href) ? "text-gold-500" : "text-white"
                   }`}
                 >
@@ -159,7 +179,7 @@ export default function Header() {
             ))}
           </ul>
 
-          <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.2em] text-white/50">More</p>
+          <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.2em] text-white/50">More</p>
           <ul className="mt-2 grid grid-cols-2 gap-2">
             {mobileExtra.map((l) => (
               <li key={l.href}>
@@ -167,7 +187,7 @@ export default function Header() {
                   href={l.href}
                   tabIndex={open ? 0 : -1}
                   onClick={() => setOpen(false)}
-                  className="flex h-11 items-center rounded-lg bg-white/5 px-3 text-sm font-medium text-white/90 ring-1 ring-white/10 hover:bg-white/10"
+                  className="flex h-9 items-center rounded-lg bg-white/5 px-3 text-sm font-medium [@media(min-height:740px)]:h-10 text-white/90 ring-1 ring-white/10 hover:bg-white/10"
                 >
                   <span className="truncate">{l.label}</span>
                 </Link>
@@ -175,16 +195,24 @@ export default function Header() {
             ))}
           </ul>
 
-          <div className="mt-auto pt-6">
+          <div className="mt-auto grid grid-cols-2 gap-2 pt-4">
+            <Link
+              href="/track"
+              tabIndex={open ? 0 : -1}
+              onClick={() => setOpen(false)}
+              className="flex items-center justify-center rounded-md px-2 py-3 text-center text-sm font-bold text-white ring-1 ring-white/40"
+            >
+              Track my request
+            </Link>
             <Link
               href="/help-desk"
               tabIndex={open ? 0 : -1}
               onClick={() => setOpen(false)}
-              className="block rounded-md bg-gold-500 py-3.5 text-center font-bold text-brand-900"
+              className="flex items-center justify-center rounded-md bg-gold-500 px-2 py-3 text-center text-sm font-bold text-brand-900"
             >
               Get support
             </Link>
-            <p className="mt-4 text-center text-sm text-white/60">info@accunetinc.net</p>
+            <p className="col-span-2 mt-1 text-center text-xs text-white/60">info@accunetinc.net</p>
           </div>
         </div>
       </div>

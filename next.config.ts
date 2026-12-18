@@ -30,6 +30,15 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Old addresses that changed when VoIP was retired and Microsoft 365 was added.
+  async redirects() {
+    return [
+      { source: "/insights/is-your-internet-ready-for-voip", destination: "/insights/google-workspace-or-microsoft-365", permanent: true },
+      { source: "/services/google-workspace", destination: "/services/google-workspace-microsoft-365", permanent: true },
+      { source: "/services/microsoft-365", destination: "/services/google-workspace-microsoft-365", permanent: true },
+      { source: "/services/voip-telephony", destination: "/#services", permanent: true },
+    ];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

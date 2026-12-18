@@ -3,6 +3,7 @@ import { PageTitle, Tabs } from "../../components/dashboard/ui";
 import { requireAdmin } from "../../lib/auth";
 import { createClient } from "../../lib/supabase/server";
 import InboxView, { type Submission } from "./InboxView";
+import { STATUSES as TRACK_STATUSES } from "../../lib/tracking";
 
 export const metadata: Metadata = { title: "Inbox" };
 
@@ -12,13 +13,13 @@ const TYPES = [
   { value: "booking", label: "Bookings" },
   { value: "contact", label: "Messages" },
 ];
-const STATUSES = ["", "new", "in_progress", "waiting", "resolved", "closed"];
+const STATUSES = ["", ...TRACK_STATUSES];
 
 export default async function InboxPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   await requireAdmin();
   const params = await searchParams;
   const type = TYPES.some((t) => t.value === params.type) ? params.type ?? "" : "";
-  const status = STATUSES.includes(params.status ?? "") ? params.status ?? "" : "";
+  const status = (STATUSES as string[]).includes(params.status ?? "") ? params.status ?? "" : "";
   const q = (params.q ?? "").trim().slice(0, 80);
 
   const db = await createClient();

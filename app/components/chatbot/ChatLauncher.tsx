@@ -1,16 +1,22 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 // The chat window (and its answer bank) only downloads after the first click,
 // so the chatbot adds almost nothing to the page's initial load.
 const ChatPanel = dynamic(() => import("./ChatPanel"), { ssr: false });
 
+// Pages with their own service assistant don't show the general chat as well.
+const HIDDEN = [/^\/services\//, /^\/tools\/(website|email|cloud)-check/];
+
 export default function ChatLauncher() {
   const [open, setOpen] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [nudge, setNudge] = useState(false);
+  const pathname = usePathname() ?? "";
+  const hidden = HIDDEN.some((r) => r.test(pathname));
 
   // A small "Need help?" bubble appears once, a few seconds after load.
   useEffect(() => {
@@ -24,11 +30,13 @@ export default function ChatLauncher() {
     setOpen((o) => !o);
   };
 
+  if (hidden) return null;
+
   return (
     <>
       {loaded && <ChatPanel open={open} onClose={() => setOpen(false)} />}
 
-      <div className="fixed right-4 bottom-4 z-[55] flex items-end gap-3 sm:right-6 sm:bottom-6">
+      <div className="fixed right-4 bottom-4 z-[55] flex items-end gap-3 sm:right-6 sm:bottom-6 [.menu-open_&]:hidden">
         {nudge && !open && (
           <button
             type="button"

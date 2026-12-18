@@ -43,13 +43,13 @@ function SectionHeading({ eyebrow, title, text, light = false }: { eyebrow: stri
 }
 
 const stats = [
-  { value: "2001", label: "Founded in Fremont, CA" },
+  { value: "2004", label: "Founded in California" },
   { value: "100%", label: "Project success rate" },
-  { value: "50%+", label: "Typical VoIP savings" },
+  { value: "1 day", label: "Typical reply time" },
   { value: "US", label: "Full-time in-house team" },
 ];
 
-const platforms = ["Google Workspace", "AWS", "Google Cloud", "Microsoft Azure", "WordPress", "Java"];
+const platforms = ["Google Workspace", "Microsoft 365", "AWS", "Google Cloud", "Microsoft Azure", "React", "Next.js", "Node.js"];
 
 const steps = [
   { n: "01", title: "Discover", text: "We learn the long-term goals of your organization first. No packages, no guesswork." },
@@ -58,18 +58,26 @@ const steps = [
   { n: "04", title: "Support", text: "After launch we stay with you to maintain, optimize and grow what we built together." },
 ];
 
+/** What the team does, one line per service area (with the tools behind it). */
 const skills = [
-  { name: "DevOps Engineering", level: 96 },
-  { name: "Java Development", level: 95 },
-  { name: "PHP & WordPress", level: 90 },
-  { name: "jQuery & JavaScript", level: 88 },
+  { name: "Web & app development", stack: "React, Next.js, TypeScript, Node.js, PHP", icon: "web", href: "/services/website-development", level: 95 },
+  { name: "Google Workspace & Microsoft 365", stack: "Setup, migration, email security, admin", icon: "mail", href: "/services/google-workspace-microsoft-365", level: 94 },
+  { name: "Cloud & DevOps", stack: "AWS, Microsoft Azure, Google Cloud, CI/CD", icon: "cloud", href: "/services/cloud-computing", level: 96 },
+  { name: "Remote IT support", stack: "Troubleshooting, devices, networks, security", icon: "support", href: "/#remote-support", level: 97 },
+];
+
+const ownTools = [
+  { href: "/tools/website-check", label: "Website" },
+  { href: "/tools/email-check", label: "Email" },
+  { href: "/tools/cloud-check", label: "Hosting" },
+  { href: "/tools/system-check", label: "System" },
 ];
 
 const reasons = [
-  { title: "Custom, not packaged", text: "Every solution is built for your goals." },
-  { title: "Guaranteed success", text: "Our customers are our biggest reference." },
-  { title: "Over two decades", text: "Serving businesses since 2001." },
-];
+  { title: "Custom-built", text: "Made for your goals, never a package.", icon: "M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8z" },
+  { title: "Proven results", text: "Our customers are our best reference.", icon: "M20 6L9 17l-5-5" },
+  { title: "Since 2004", text: "Over two decades serving businesses.", icon: "M12 7v5l3 2M12 21a9 9 0 100-18 9 9 0 000 18z" },
+]
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -87,13 +95,18 @@ const jsonLd = {
     postalCode: SITE.address.postalCode,
     addressCountry: SITE.address.country,
   },
+  hasMap: SITE.mapsUrl,
   areaServed: "US",
-  knowsAbout: ["Web development", "Google Workspace", "Cloud computing", "VoIP telephony", "Remote IT support"],
+  knowsAbout: ["Web development", "Google Workspace", "Cloud computing", "Microsoft 365", "Remote IT support"],
 };
 
 export default async function Home() {
   const all = (await getServices()).map((s) => ({ ...s, text: s.summary, icon: <ServiceIcon name={s.icon} /> }));
-  const services = all.slice(0, 4); // hero tiles
+  // Hero tiles: the services plus remote support, four in all.
+  const services = [
+    ...all.map((s) => ({ ...s, href: `/services/${s.slug}` })),
+    { title: "Remote IT Support", points: ["Fixed, upfront prices"], icon: <ServiceIcon name="support" />, href: "/#remote-support" },
+  ].slice(0, 4);
 
   return (
     <>
@@ -110,13 +123,13 @@ export default async function Home() {
           <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 pt-24 pb-20 max-sm:gap-8 sm:px-6 sm:pt-36 sm:pb-28 lg:grid-cols-[1.1fr_1fr] lg:px-8 lg:pt-44 lg:pb-36">
             <div className="text-left sm:text-center lg:text-left">
               <span className="animate-fade-up inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] sm:px-3.5 sm:py-1.5 sm:text-[11px] font-bold uppercase tracking-[0.18em] text-gold-400 sm:text-xs">
-                <span className="h-1.5 w-1.5 rounded-full bg-gold-500" /> Internet consulting since 2001
+                <span className="h-1.5 w-1.5 rounded-full bg-gold-500" /> Internet consulting since 2004
               </span>
               <h1 style={delay(100)} className="animate-fade-up mt-5 text-[2rem] font-extrabold leading-[1.15] tracking-tight sm:mt-6 sm:text-5xl lg:text-[3.6rem]">
                 Technology built around <span className="text-gold-500">your</span> business goals
               </h1>
               <p style={delay(200)} className="animate-fade-up mt-4 max-w-xl text-[15px] leading-relaxed text-white/80 sm:mx-auto sm:mt-6 sm:text-lg lg:mx-0">
-                Custom web development, Google Workspace, cloud computing and VoIP telephony, delivered by a small, capable US
+                Custom web development, Google Workspace & Microsoft 365, cloud computing and remote IT support, delivered by a small, capable US
                 team that guarantees project success.
               </p>
               <div style={delay(300)} className="animate-fade-up mt-7 grid grid-cols-2 gap-3 sm:mt-9 sm:flex sm:justify-center lg:justify-start">
@@ -143,7 +156,7 @@ export default async function Home() {
                 {services.map((s, i) => (
                   <li key={s.title}>
                     <a
-                      href="#services"
+                      href={s.href}
                       className={`flex h-full flex-col gap-2.5 rounded-xl border p-3.5 transition active:scale-[0.98] ${
                         i === 0 ? "border-gold-500 bg-gold-500 text-brand-900" : "border-white/15 bg-white/[0.08] text-white"
                       }`}
@@ -234,14 +247,16 @@ export default async function Home() {
                       </li>
                     ))}
                   </ul>
-                  {(s.price_label || s.cta_url) && (
-                    <div className="mt-5 flex items-center justify-between gap-3">
-                      {s.price_label && <span className="text-sm font-bold text-brand-700">{s.price_label}</span>}
-                      <a href={s.cta_url || `/?service=${encodeURIComponent(s.title)}#contact`} className="ml-auto text-sm font-bold text-brand-700 hover:text-brand-800">
-                        {s.cta_label || "Get started"} <span aria-hidden>→</span>
-                      </a>
-                    </div>
-                  )}
+                  <div className="mt-5 flex items-center justify-between gap-3">
+                    {s.price_label && <span className="text-sm font-bold text-brand-700">{s.price_label}</span>}
+                    {/* The link covers the whole card (after:inset-0), so any tap opens the service. */}
+                    <Link
+                      href={s.cta_url || `/services/${s.slug}`}
+                      className="ml-auto inline-flex items-center gap-1 rounded-md bg-brand-50 px-3.5 py-2 text-sm font-bold text-brand-700 transition after:absolute after:inset-0 group-hover:bg-brand-700 group-hover:text-white"
+                    >
+                      {s.cta_label || "Get started"} <span aria-hidden>→</span>
+                    </Link>
+                  </div>
                 </article>
                 </div>
               ))}
@@ -278,39 +293,67 @@ export default async function Home() {
               <h2 className="mt-3 text-[1.75rem] font-extrabold leading-tight tracking-tight sm:text-4xl">A small team with big capability</h2>
               <span className="mt-5 block h-1 w-14 rounded-full bg-gold-500" aria-hidden />
               <p className="mt-6 text-base leading-relaxed text-slate-600 sm:text-lg">
-                Accunet Inc. is an internet consulting company founded in 2001, with full-time staff in our US office in Fremont,
-                California. We provide web design, application development, search engine optimization and IT services.
+                Accunet Inc. is an internet consulting company founded in 2004, with full-time staff in our US office in San Ramon,
+                California. We build websites and apps, set up and secure Google Workspace and Microsoft 365, run businesses on AWS, Azure and Google Cloud, and fix IT problems remotely.
               </p>
               <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
                 We take on projects from clients committed to building high-end web solutions, and our valued customers are our
                 biggest reference.
               </p>
-              <div className="mt-8 grid gap-4 sm:grid-cols-3">
+              <ul className="mt-8 grid overflow-hidden rounded-2xl border border-slate-200 bg-slate-50/60 sm:grid-cols-3 sm:divide-x sm:divide-slate-200 max-sm:divide-y max-sm:divide-slate-200">
                 {reasons.map((r) => (
-                  <div key={r.title} className="rounded-xl border border-slate-200 p-4">
-                    <p className="text-sm font-bold text-brand-700">{r.title}</p>
-                    <p className="mt-1 text-sm text-slate-500">{r.text}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div data-reveal style={delay(150)} className="rounded-3xl bg-brand-700 p-7 text-white shadow-2xl shadow-brand-700/25 sm:p-10">
-              <h3 className="text-xl font-bold">Our core skills</h3>
-              <p className="mt-1 text-sm text-white/65">What our in-house team does every day</p>
-              <ul className="mt-8 space-y-6">
-                {skills.map((s) => (
-                  <li key={s.name}>
-                    <div className="flex justify-between text-sm font-semibold">
-                      <span>{s.name}</span>
-                      <span className="text-gold-500">{s.level}%</span>
-                    </div>
-                    <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-valuenow={s.level} aria-valuemin={0} aria-valuemax={100} aria-label={s.name}>
-                      <div className="grow-bar h-full rounded-full bg-gold-500" style={{ width: `${s.level}%` }} />
-                    </div>
+                  <li key={r.title} className="flex items-start gap-3 p-4 sm:flex-col sm:gap-2.5 sm:p-5">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand-700 text-gold-500">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                        <path d={r.icon} />
+                      </svg>
+                    </span>
+                    <span>
+                      <span className="block whitespace-nowrap text-[15px] font-bold text-slate-900">{r.title}</span>
+                      <span className="mt-0.5 block text-sm leading-snug text-slate-500">{r.text}</span>
+                    </span>
                   </li>
                 ))}
               </ul>
+            </div>
+
+            <div data-reveal style={delay(150)} className="rounded-3xl bg-brand-700 p-6 text-white shadow-2xl shadow-brand-700/25 sm:p-9">
+              <div className="flex items-end justify-between gap-4">
+                <div>
+                  <h3 className="text-xl font-bold">What we do every day</h3>
+                  <p className="mt-1 text-sm text-white/65">Our in-house team, across every service we offer</p>
+                </div>
+                <span className="hidden shrink-0 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-gold-400 sm:inline">Since 2004</span>
+              </div>
+              <ul className="mt-7 space-y-5">
+                {skills.map((s) => (
+                  <li key={s.name}>
+                    <Link href={s.href} className="group flex items-center gap-4">
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/10 text-gold-400 transition group-hover:bg-gold-500 group-hover:text-brand-900">
+                        <ServiceIcon name={s.icon} size={20} />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-baseline justify-between gap-3 text-sm font-semibold">
+                          <span className="group-hover:text-gold-400">{s.name}</span>
+                          <span className="text-gold-500">{s.level}%</span>
+                        </span>
+                        <span className="mt-0.5 block truncate text-xs text-white/55">{s.stack}</span>
+                        <span className="mt-2 block h-2 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-valuenow={s.level} aria-valuemin={0} aria-valuemax={100} aria-label={s.name}>
+                          <span className="grow-bar block h-full rounded-full bg-gold-500" style={{ width: `${s.level}%` }} />
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-7 flex flex-wrap items-center gap-2 border-t border-white/10 pt-5">
+                <span className="mr-1 text-xs font-semibold text-white/60">Free checkers we built:</span>
+                {ownTools.map((t) => (
+                  <Link key={t.href} href={t.href} className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-gold-500 hover:text-brand-900">
+                    {t.label}
+                  </Link>
+                ))}
+              </div>
             </div>
           </div>
         </section>
@@ -380,7 +423,7 @@ export default async function Home() {
                     <span className="sr-only">Address</span>
                     <Icon size={20}><path d="M12 21s-7-6.5-7-12a7 7 0 0114 0c0 5.5-7 12-7 12z" /><circle cx="12" cy="9" r="2.5" /></Icon>
                   </dt>
-                  <dd className="pt-2.5 font-medium">{ADDRESS}</dd>
+                  <dd className="pt-2.5 font-medium"><a href={SITE.mapsUrl} target="_blank" rel="noopener noreferrer" className="hover:text-gold-400">{ADDRESS}</a></dd>
                 </div>
                 <div className="flex gap-4">
                   <dt className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/15">

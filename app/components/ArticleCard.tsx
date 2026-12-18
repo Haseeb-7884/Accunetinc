@@ -6,7 +6,7 @@ const categoryColor: Record<Article["category"], string> = {
   Troubleshooting: "bg-sky-500/10 text-sky-500",
   Security: "bg-red-500/10 text-red-600",
   "Google Workspace": "bg-green-500/10 text-green-700",
-  VoIP: "bg-gold-500/20 text-gold-600",
+  "Microsoft 365": "bg-gold-500/20 text-gold-600",
   Cloud: "bg-brand-100 text-brand-700",
 };
 

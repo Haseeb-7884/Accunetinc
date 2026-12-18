@@ -23,6 +23,8 @@ const P: Record<string, string> = {
   lock: "M5 11h14v10H5zM8 11V7a4 4 0 018 0v4",
   logout: "M15 4h4a1 1 0 011 1v14a1 1 0 01-1 1h-4M10 17l5-5-5-5M15 12H3",
   arrow: "M5 12h14M13 6l6 6-6 6",
+  calendar: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
+  clock: "M12 7v5l3 2M12 21a9 9 0 100-18 9 9 0 000 18z",
   back: "M19 12H5M11 6l-6 6 6 6",
   search: "M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4",
   mail: "M4 6h16v12H4zM4 7l8 6 8-6",

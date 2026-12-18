@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import CopyRef from "../components/CopyRef";
 import { useEffect, useState, useTransition, type FormEvent } from "react";
 import { toast } from "../components/ui/toast";
 import { submitTicket } from "../actions/forms";
@@ -13,7 +15,6 @@ const CATEGORIES = [
   "Network & internet",
   "Website",
   "Cloud & servers",
-  "VoIP & phones",
   "Remote support session",
   "Other",
 ];
@@ -135,7 +136,12 @@ export default function HelpDeskForm() {
         <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-green-100 text-2xl text-green-600">✓</div>
         <h2 className="mt-5 text-xl font-bold">{sent.viaEmail ? "Your ticket is ready to send" : "Ticket received"}</h2>
         <p className="mt-2 text-sm text-slate-600">Your reference number is</p>
-        <p className="mt-1 font-mono text-2xl font-bold text-brand-700">{sent.ref}</p>
+        <p className="mt-2"><CopyRef value={sent.ref} className="text-lg" /></p>
+        {!sent.viaEmail && (
+          <Link href={`/track?ref=${encodeURIComponent(sent.ref)}`} className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:underline">
+            Track this ticket →
+          </Link>
+        )}
         <p className="mx-auto mt-4 max-w-md text-sm text-slate-600">
           {sent.viaEmail
             ? "Your email app should have opened with the ticket filled in. Press send there to submit it. Keep the reference number to follow up. We reply within one business day."
@@ -176,7 +182,7 @@ export default function HelpDeskForm() {
             </select>
           </div>
 
-          <fieldset className="sm:col-span-2">
+          <fieldset className="min-w-0 sm:col-span-2">
             <legend className="mb-2 text-sm font-medium">Priority</legend>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {PRIORITIES.map((p) => (

@@ -25,7 +25,7 @@ export default function OpengraphImage() {
           Technology built around&nbsp;<span style={{ color: "#ffc91f" }}>your</span>&nbsp;business goals
         </div>
         <div style={{ marginTop: 32, fontSize: 28, color: "rgba(255,255,255,0.8)" }}>
-          Web development · Google Workspace · Cloud · VoIP · Remote IT support
+          Web development · Google Workspace · Microsoft 365 · Cloud · Remote IT support
         </div>
       </div>
     ),

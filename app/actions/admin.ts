@@ -5,11 +5,11 @@ import { getSession } from "../lib/auth";
 import { createClient } from "../lib/supabase/server";
 import { createAdminClient, isAdminClientConfigured } from "../lib/supabase/admin";
 import { SITE } from "../lib/site";
+import { isStatus, type Status, type TimelineEntry } from "../lib/tracking";
 import { missingOptionColumns, parseAttributes, parseGallery, withoutOptions } from "../lib/productOptions";
 
 export type ActionResult = { ok: true; message?: string } | { ok: false; error: string };
 
-const SUBMISSION_STATUS = ["new", "in_progress", "waiting", "resolved", "closed"];
 const PAYMENT_STATUS = ["unpaid", "paid", "refunded"];
 const PRODUCT_STATUS = ["pending", "active", "rejected", "archived"];
 const SALE_STATUS = ["pending", "approved", "paid", "rejected"];
@@ -30,17 +30,44 @@ const rate = (v: FormDataEntryValue | null) => {
 };
 
 // ───────────── Inbox ─────────────
-export async function updateSubmission(id: string, patch: { status?: string; payment_status?: string; admin_notes?: string }): Promise<ActionResult> {
+/**
+ * Updates a request. A status change or a note for the customer is added to the request's
+ * history (meta.timeline), which the customer sees on the "Track my request" page.
+ */
+export async function updateSubmission(
+  id: string,
+  patch: { status?: string; payment_status?: string; admin_notes?: string; customer_note?: string },
+): Promise<ActionResult> {
   try {
     const db = await adminDb();
     const row: Record<string, unknown> = { updated_at: new Date().toISOString() };
-    if (patch.status && SUBMISSION_STATUS.includes(patch.status)) row.status = patch.status;
+    if (patch.status && isStatus(patch.status)) row.status = patch.status;
     if (patch.payment_status && PAYMENT_STATUS.includes(patch.payment_status)) row.payment_status = patch.payment_status;
     if (patch.admin_notes !== undefined) row.admin_notes = patch.admin_notes.slice(0, 5000);
+
+    const note = patch.customer_note?.trim().slice(0, 2000) ?? "";
+    if (row.status || note || row.payment_status === "paid") {
+      const { data: cur, error: readErr } = await db.from("submissions").select("status, payment_status, meta").eq("id", id).single();
+      if (readErr) throw readErr;
+      const meta = { ...(cur.meta ?? {}) } as Record<string, unknown>;
+      const timeline = Array.isArray(meta.timeline) ? [...(meta.timeline as TimelineEntry[])] : [];
+      const status = (row.status as Status | undefined) ?? (isStatus(cur.status) ? cur.status : "new");
+      const changed = row.status && row.status !== cur.status;
+      const paidNow = row.payment_status === "paid" && cur.payment_status !== "paid";
+      if (changed || note || paidNow) {
+        timeline.push({ status, at: new Date().toISOString(), by: "team", ...(note ? { note } : paidNow && !changed ? { note: "Payment received. Thank you!" } : {}) });
+        meta.timeline = timeline.slice(-50);
+        row.meta = meta;
+      }
+    }
+
     const { error } = await db.from("submissions").update(row).eq("id", id);
-    if (error) throw error;
+    if (error) {
+      if (error.code === "23514") return { ok: false, error: "This status needs a database update. Run supabase/update-tracking.sql in Supabase first." };
+      throw error;
+    }
     refresh();
-    return { ok: true, message: "Saved" };
+    return { ok: true, message: note ? "Update sent to the customer's tracking page" : "Saved" };
   } catch (e) {
     return fail(e);
   }

@@ -17,7 +17,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
     items: [
       {
         q: "Who is Accunet Inc.?",
-        a: `Accunet Inc. is an internet consulting company in ${SITE.address.city}, California, founded in ${SITE.foundingYear}. We build websites, set up Google Workspace, run cloud systems, install VoIP phone systems and fix computers remotely for businesses of every size.`,
+        a: `Accunet Inc. is an internet consulting company in ${SITE.address.city}, California, founded in ${SITE.foundingYear}. We build websites, set up Google Workspace, run cloud systems, set up Microsoft 365 and fix computers remotely for businesses of every size.`,
         home: true,
       },
       {
@@ -27,6 +27,14 @@ export const FAQ_GROUPS: FaqGroup[] = [
       {
         q: "Do you sell fixed packages?",
         a: "No. Every project is custom. We start by understanding your goals and budget, then recommend only what you need, so you don't pay for features you won't use.",
+      },
+      {
+        q: "How do I check the status of my booking or ticket?",
+        a: "Click Track request at the top of any page and enter your booking number from your confirmation. You'll see the current status and every note from our team.",
+      },
+      {
+        q: "How can I pay for your services?",
+        a: "We accept PayPal, and any major debit or credit card through PayPal's secure checkout, so you don't need a PayPal account. Remote support bookings can be paid right away for priority scheduling, or later once we confirm your time. Project work is paid once you approve the quote.",
       },
       {
         q: "How do I get a quote?",
@@ -42,11 +50,11 @@ export const FAQ_GROUPS: FaqGroup[] = [
   {
     id: "services",
     title: "Services",
-    text: "Websites, Google Workspace, cloud and VoIP.",
+    text: "Websites, Google Workspace & Microsoft 365, and cloud.",
     items: [
       {
         q: "What services do you offer?",
-        a: "Website design and development, Google Workspace setup and migration, cloud computing on AWS, Google Cloud and Azure, VoIP business phone systems, and remote IT support.",
+        a: "Website design and development, Google Workspace and Microsoft 365 setup and migration, cloud computing on AWS, Google Cloud and Azure, and remote IT support.",
         home: true,
       },
       {
@@ -58,8 +66,8 @@ export const FAQ_GROUPS: FaqGroup[] = [
         a: "Yes. We move email, contacts and calendars, set up your domain and users, and switch over at a quiet time so your team keeps working.",
       },
       {
-        q: "Will VoIP work with our current internet?",
-        a: "Most business connections work well. Run our free System Check to see your connection details, and we'll confirm before you switch. Many clients save 50% or more on phone bills.",
+        q: "Do you work with Microsoft 365 as well as Google Workspace?",
+        a: "Yes. We set up, migrate and support both. If you're not sure which fits your team, our Google Workspace & Microsoft 365 page has a short onboarding form and an assistant that answers common questions.",
       },
     ],
   },

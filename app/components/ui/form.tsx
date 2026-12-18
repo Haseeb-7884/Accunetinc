@@ -35,12 +35,12 @@ export function FormAlert({ children }: { children?: ReactNode }) {
   return <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{children}</p>;
 }
 
-export function SuccessCard({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
+export function SuccessCard({ title, children, action, wide }: { title: string; children: ReactNode; action?: ReactNode; wide?: boolean }) {
   return (
-    <div className="rounded-2xl bg-white p-8 text-center shadow-xl shadow-brand-950/10 ring-1 ring-slate-200 sm:p-10">
+    <div className="rounded-2xl bg-white p-6 text-center shadow-xl shadow-brand-950/10 ring-1 ring-slate-200 sm:p-10">
       <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-green-100 text-2xl text-green-600">✓</div>
       <h2 className="mt-5 text-xl font-bold">{title}</h2>
-      <div className="mx-auto mt-3 max-w-md text-sm text-slate-600">{children}</div>
+      <div className={`mx-auto mt-3 text-sm text-slate-600 ${wide ? "max-w-2xl" : "max-w-md"}`}>{children}</div>
       {action && <div className="mt-6">{action}</div>}
     </div>
   );
